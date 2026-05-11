@@ -1,0 +1,21 @@
+// https://pris.ly/d/prisma-schema — PostgreSQL (Neon, Vercel, и т.д.)
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  id          Int     @id @default(autoincrement())
+  title       String
+  price       Float
+  image       String
+  description String  @default("")
+  material    String  @default("")
+  inStock     Boolean @default(true)
+  sizesStock  String  @default("[]")
+}

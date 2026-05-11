@@ -1,0 +1,165 @@
+import { AdminTab, type FormData as ProductFormData } from "@/types/editTypes";
+import Image from "next/image";
+
+export default function CreateProductForm({
+  activeTab,
+  editingId,
+  form,
+  setForm,
+  handleCancel,
+  handleSubmit,
+}: {
+  activeTab: AdminTab;
+  editingId: string | null;
+  form: ProductFormData;
+  setForm: (form: ProductFormData) => void;
+  handleCancel: () => void;
+  handleSubmit: () => void;
+}) {
+  return (
+    <div>
+      {activeTab === "create" && (
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-6">
+            {editingId ? "Редактирование товара" : "Новый товар"}
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Название */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Название <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                placeholder="Nike Air Max 270"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+              />
+            </div>
+
+            {/* Цена */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Цена ($) <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                  $
+                </span>
+                <input
+                  type="number"
+                  value={form.price}
+                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  placeholder="129.99"
+                  className="w-full border border-gray-300 rounded-lg pl-7 pr-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+                />
+              </div>
+            </div>
+
+            {/* Наличие */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Наличие
+              </label>
+              <div className="flex gap-3 mt-1">
+                <button
+                  onClick={() => setForm({ ...form, inStock: true })}
+                  className={`flex-1 py-2 rounded-lg text-sm font-medium border transition ${
+                    form.inStock
+                      ? "bg-green-50 border-green-400 text-green-700"
+                      : "border-gray-300 text-gray-500 hover:bg-gray-50"
+                  }`}
+                >
+                  В наличии
+                </button>
+                <button
+                  onClick={() => setForm({ ...form, inStock: false })}
+                  className={`flex-1 py-2 rounded-lg text-sm font-medium border transition ${
+                    !form.inStock
+                      ? "bg-red-50 border-red-400 text-red-600"
+                      : "border-gray-300 text-gray-500 hover:bg-gray-50"
+                  }`}
+                >
+                  Нет в наличии
+                </button>
+              </div>
+            </div>
+
+            {/* Ссылка на картинку */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Ссылка на картинку <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="url"
+                value={form.image}
+                onChange={(e) => setForm({ ...form, image: e.target.value })}
+                placeholder="https://images.unsplash.com/..."
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+              />
+              {form.image && (
+                <div className="mt-2 w-24 h-24 rounded-lg overflow-hidden border border-gray-200">
+                  <Image
+                    width={96}
+                    height={96}
+                    src={form.image}
+                    alt="preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Описание */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Описание
+              </label>
+              <textarea
+                value={form.description}
+                onChange={(e) =>
+                  setForm({ ...form, description: e.target.value })
+                }
+                placeholder="Краткое описание товара..."
+                rows={3}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500 resize-none"
+              />
+            </div>
+
+            {/* Материал */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Материал
+              </label>
+              <input
+                type="text"
+                value={form.material}
+                onChange={(e) => setForm({ ...form, material: e.target.value })}
+                placeholder="Верх из сетчатого текстиля и синтетических вставок"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+              />
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center justify-end gap-3 mt-8 pt-6 border-t border-gray-100">
+            <button
+              onClick={handleCancel}
+              className="px-5 py-2 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+            >
+              Отмена
+            </button>
+            <button
+              onClick={handleSubmit}
+              className="px-5 py-2 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 transition"
+            >
+              {editingId ? "Сохранить изменения" : "Создать товар"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
