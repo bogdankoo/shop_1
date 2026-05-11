@@ -23,6 +23,11 @@ export const typeDefs = gql`
     product(id: ID!): Product
   }
 
+  input SizeStockInput {
+    size: Int!
+    inStock: Boolean!
+  }
+
   input ProductInput {
     title: String!
     price: Float!
@@ -30,6 +35,7 @@ export const typeDefs = gql`
     description: String
     material: String
     inStock: Boolean
+    sizes: [SizeStockInput!]
   }
 
   type Mutation {
@@ -39,6 +45,11 @@ export const typeDefs = gql`
   }
 `;
 
+type SizeStockInputT = {
+  size: number;
+  inStock: boolean;
+};
+
 type ProductInput = {
   title: string;
   price: number;
@@ -46,7 +57,13 @@ type ProductInput = {
   description?: string | null;
   material?: string | null;
   inStock?: boolean | null;
+  sizes?: SizeStockInputT[] | null;
 };
+
+function serializedSizesStock(inputSizes: SizeStockInputT[] | null | undefined): string {
+  const list = inputSizes ?? [];
+  return JSON.stringify(list);
+}
 
 export function buildResolvers(prisma: PrismaClient) {
   return {
@@ -77,6 +94,7 @@ export function buildResolvers(prisma: PrismaClient) {
         }
       },
       createProduct: async (_: unknown, { input }: { input: ProductInput }) => {
+        const sizesPayload = serializedSizesStock(input.sizes);
         const product = await prisma.product.create({
           data: {
             title: input.title,
@@ -85,6 +103,7 @@ export function buildResolvers(prisma: PrismaClient) {
             description: input.description ?? "",
             material: input.material ?? "",
             inStock: input.inStock ?? true,
+            sizesStock: sizesPayload,
           },
         });
         return { ...product, sizes: JSON.parse(product.sizesStock || "[]") };
@@ -101,6 +120,7 @@ export function buildResolvers(prisma: PrismaClient) {
             description: input.description ?? undefined,
             material: input.material ?? undefined,
             inStock: input.inStock ?? undefined,
+            ...(input.sizes != null ? { sizesStock: serializedSizesStock(input.sizes) } : {}),
           },
           where: { id: Number(id) },
         });

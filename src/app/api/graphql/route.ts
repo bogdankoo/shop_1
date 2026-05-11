@@ -9,13 +9,22 @@ const globalForApollo = globalThis as unknown as {
   apolloNextHandler?: ReturnType<typeof startServerAndCreateNextHandler>;
 };
 
+function createHandler() {
+  const server = new ApolloServer({
+    typeDefs,
+    resolvers: buildResolvers(getPrisma()),
+  });
+  return startServerAndCreateNextHandler(server);
+}
+
 function getHandler() {
+  // In dev, global caches the handler across HMR reloads — schema changes would
+  // not apply until process restart without a fresh ApolloServer instance.
+  if (process.env.NODE_ENV !== "production") {
+    return createHandler();
+  }
   if (!globalForApollo.apolloNextHandler) {
-    const server = new ApolloServer({
-      typeDefs,
-      resolvers: buildResolvers(getPrisma()),
-    });
-    globalForApollo.apolloNextHandler = startServerAndCreateNextHandler(server);
+    globalForApollo.apolloNextHandler = createHandler();
   }
   return globalForApollo.apolloNextHandler;
 }

@@ -4,10 +4,12 @@ import { UPDATE_PRODUCT } from "@/graphql/mutations/updateProduct";
 import { GET_PRODUCTS } from "@/graphql/queries/getProducts";
 import {
   type AdminTab,
-  EditableProduct,
   type FormData,
+  normalizeSizesForSave,
+  sizeRowsFromProduct,
   emptyForm,
 } from "@/types/editTypes";
+import type { Product } from "@/types/productsTypes";
 import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -30,7 +32,8 @@ export const useAdminProducts = () => {
     refetchQueries: [{ query: GET_PRODUCTS }],
   });
 
-  const handleEdit = (product: EditableProduct) => {
+  const handleEdit = (product: Product) => {
+    const rows = sizeRowsFromProduct(product.sizes ?? []);
     setForm({
       title: product.title,
       price: String(product.price),
@@ -38,6 +41,7 @@ export const useAdminProducts = () => {
       description: product.description ?? "",
       material: product.material ?? "",
       inStock: product.inStock ?? true,
+      sizes: rows.length > 0 ? rows : [{ size: "", inStock: true }],
     });
     setEditingId(product.id.toString());
     setActiveTab("create");
@@ -50,6 +54,11 @@ export const useAdminProducts = () => {
   };
 
   const handleSubmit = async () => {
+    const sizes = normalizeSizesForSave(form.sizes);
+    if (sizes.length === 0) {
+      toast.error("Добавьте хотя бы один размер (EU)");
+      return;
+    }
     const input = {
       title: form.title,
       price: Number(form.price),
@@ -57,6 +66,7 @@ export const useAdminProducts = () => {
       description: form.description,
       material: form.material,
       inStock: form.inStock,
+      sizes,
     };
 
     try {

@@ -10,6 +10,10 @@ export const CREATE_PRODUCT = gql`
       description
       material
       inStock
+      sizes {
+        size
+        inStock
+      }
     }
   }
 `;
