@@ -1,3 +1,7 @@
+import type { SizeStock } from "@/types/productsTypes";
+
+export type SizeRow = { size: string; inStock: boolean };
+
 export type FormData = {
   title: string;
   price: string;
@@ -5,7 +9,15 @@ export type FormData = {
   description: string;
   material: string;
   inStock: boolean;
+  sizes: SizeRow[];
 };
+
+export function euShoePreset(): SizeRow[] {
+  return [40, 41, 42, 43, 44, 45].map((n) => ({
+    size: String(n),
+    inStock: true,
+  }));
+}
 
 export const emptyForm: FormData = {
   title: "",
@@ -14,7 +26,27 @@ export const emptyForm: FormData = {
   description: "",
   material: "",
   inStock: true,
+  sizes: euShoePreset(),
 };
+
+export function normalizeSizesForSave(
+  rows: SizeRow[],
+): { size: number; inStock: boolean }[] {
+  const map = new Map<number, boolean>();
+  for (const row of rows) {
+    const n = parseInt(row.size.trim(), 10);
+    if (!Number.isNaN(n) && n > 0) {
+      map.set(n, row.inStock);
+    }
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([size, inStock]) => ({ size, inStock }));
+}
+
+export function sizeRowsFromProduct(sizes: SizeStock[]): SizeRow[] {
+  return sizes.map((s) => ({ size: String(s.size), inStock: s.inStock }));
+}
 
 export type EditableProduct = {
   id: string;
@@ -24,6 +56,7 @@ export type EditableProduct = {
   inStock: boolean | null;
   description?: string | null;
   material?: string | null;
+  sizes: SizeStock[];
 };
 
 export type AdminTab = "list" | "create";

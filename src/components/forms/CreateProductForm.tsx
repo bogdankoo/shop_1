@@ -1,4 +1,8 @@
-import { AdminTab, type FormData as ProductFormData } from "@/types/editTypes";
+import {
+  euShoePreset,
+  type AdminTab,
+  type FormData as ProductFormData,
+} from "@/types/editTypes";
 import Image from "next/image";
 
 export default function CreateProductForm({
@@ -140,6 +144,94 @@ export default function CreateProductForm({
                 placeholder="Верх из сетчатого текстиля и синтетических вставок"
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
               />
+            </div>
+
+            {/* Размеры EU */}
+            <div className="md:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Размеры (EU)
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        sizes: [...form.sizes, { size: "", inStock: true }],
+                      })
+                    }
+                    className="text-xs font-medium text-gray-700 border border-gray-300 rounded-lg px-2 py-1.5 hover:bg-gray-50 transition"
+                  >
+                    + Размер
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm({ ...form, sizes: euShoePreset() })
+                    }
+                    className="text-xs font-medium text-gray-600 underline-offset-2 hover:underline"
+                  >
+                    Подставить 40–45
+                  </button>
+                </div>
+              </div>
+              <div className="rounded-lg border border-gray-200 p-3 bg-gray-50/50 space-y-2">
+                {form.sizes.length === 0 ? (
+                  <p className="text-xs text-gray-500">
+                    Нет строк размеров — нажми «+ Размер»
+                  </p>
+                ) : (
+                  form.sizes.map((row, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-wrap items-center gap-2 sm:gap-3"
+                    >
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        value={row.size}
+                        onChange={(e) => {
+                          const next = [...form.sizes];
+                          next[i] = { ...next[i], size: e.target.value };
+                          setForm({ ...form, sizes: next });
+                        }}
+                        placeholder="42"
+                        className="w-24 border border-gray-300 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:border-gray-500"
+                      />
+                      <label className="flex items-center gap-1.5 text-sm text-gray-600 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={row.inStock}
+                          onChange={(e) => {
+                            const next = [...form.sizes];
+                            next[i] = {
+                              ...next[i],
+                              inStock: e.target.checked,
+                            };
+                            setForm({ ...form, sizes: next });
+                          }}
+                          className="rounded border-gray-300"
+                        />
+                        в наличии
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            sizes: form.sizes.filter((_, j) => j !== i),
+                          })
+                        }
+                        className="text-xs text-red-600 hover:text-red-700 sm:ml-auto"
+                      >
+                        Удалить
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
 
