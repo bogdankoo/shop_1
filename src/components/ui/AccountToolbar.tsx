@@ -20,25 +20,35 @@ export default function AccountToolbar({ compact }: Props) {
   const { data: session } = useSession();
   const isLoggedIn = !!session?.user;
 
-  const iconBtn = compact
-    ? "relative p-2 rounded-lg hover:bg-black/5 transition touch-manipulation"
-    : "relative p-2 rounded-lg hover:bg-gray-100 transition";
+  const capsule =
+    "relative rounded-full border border-gray-900/14 bg-white/90 shadow-sm transition hover:border-gray-900/22 hover:bg-white";
+
+  const iconBtn = `${capsule} relative inline-flex size-(--hdr-btn-h) min-w-(--hdr-btn-h) shrink-0 items-center justify-center p-0 touch-manipulation box-border`;
+
+  const glyph =
+    "size-[calc(0.52*var(--hdr-btn-h))] shrink-0 text-gray-900 md:text-gray-700";
+
+  const dockGap = compact
+    ? "gap-2"
+    : "gap-[calc(0.22rem+0.405rem*var(--hdr-compact-t))]";
+
+  const badge =
+    "absolute flex items-center justify-center rounded-full bg-black px-0.5 font-medium leading-none text-white " +
+    "-right-[calc(0.07*var(--hdr-btn-h))] -top-[calc(0.07*var(--hdr-btn-h))] " +
+    "h-[calc(0.405*var(--hdr-btn-h))] min-w-[calc(0.405*var(--hdr-btn-h))] " +
+    "text-[calc(0.255*var(--hdr-btn-h))]";
+
+  const dock = `flex shrink-0 items-center ${dockGap}`;
 
   return (
-    <div
-      className={
-        compact
-          ? "flex items-center gap-0.5 shrink-0"
-          : "flex items-center gap-4 shrink-0"
-      }
-    >
+    <div className={dock}>
       <Link
         href="/cart"
         aria-label={`Корзина, позиций: ${cartCount}`}
         className={iconBtn}
       >
         <svg
-          className="w-6 h-6 text-gray-900 md:text-gray-700"
+          className={glyph}
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
@@ -49,7 +59,7 @@ export default function AccountToolbar({ compact }: Props) {
           <circle cx="18" cy="20" r="1" />
         </svg>
 
-        <span className="absolute -top-0.5 -right-0.5 bg-black text-white text-[10px] min-w-4.5 h-4.5 px-0.5 flex items-center justify-center rounded-full md:text-xs md:w-5 md:h-5 md:-top-1 md:-right-1">
+        <span className={badge}>
           {cartCount}
         </span>
       </Link>
@@ -60,7 +70,7 @@ export default function AccountToolbar({ compact }: Props) {
         className={iconBtn}
       >
         <svg
-          className="w-6 h-6 text-gray-900 md:text-gray-700"
+          className={glyph}
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
@@ -69,7 +79,7 @@ export default function AccountToolbar({ compact }: Props) {
           <path d="M20.8 4.6c-1.8-1.7-4.6-1.7-6.4 0L12 7l-2.4-2.4c-1.8-1.7-4.6-1.7-6.4 0-1.8 1.8-1.8 4.6 0 6.4L12 21l8.8-9.4c1.8-1.8 1.8-4.6 0-6.4z" />
         </svg>
 
-        <span className="absolute -top-0.5 -right-0.5 bg-black text-white text-[10px] min-w-4.5 h-4.5 px-0.5 flex items-center justify-center rounded-full md:text-xs md:w-5 md:h-5 md:-top-1 md:-right-1">
+        <span className={badge}>
           {favorites.length}
         </span>
       </Link>
@@ -83,7 +93,7 @@ export default function AccountToolbar({ compact }: Props) {
           aria-label="Профиль"
         >
           <svg
-            className="w-6 h-6 text-gray-900 md:text-gray-700"
+            className={glyph}
             fill="none"
             stroke="currentColor"
             strokeWidth={2}

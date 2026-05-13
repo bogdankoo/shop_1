@@ -45,29 +45,35 @@ export default function Header() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="w-full bg-blue-300 border-b shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
+    <header className="sticky top-0 z-50 w-full bg-transparent">
+      <div className="mx-auto flex w-full max-w-[min(100%,90rem)] px-3 sm:px-4 lg:px-6">
+        <div className="flex min-h-13 w-full min-w-0 flex-nowrap items-center justify-between gap-[clamp(0.25rem,calc(0.15rem+1.45vw),0.75rem)] py-[clamp(0.25rem,calc(0.15rem+1.05vw),0.5rem)] sm:min-h-16 md:justify-start md:gap-[calc(0.28rem+0.72rem*var(--hdr-compact-t))]">
           <Logo onNavigate={closeMenu} />
 
-          <div className="hidden md:flex flex-1 items-center justify-between min-w-0 gap-6">
-            <Navbar links={visibleNavLinks} />
-            <ProfileButtons />
+          {/* Десктоп: навигация сжимается/скроллится — блок поиска+иконок не пропадает */}
+          <div className="hidden min-h-(--hdr-btn-h) min-w-0 flex-1 items-center md:flex md:gap-[calc(0.28rem+0.7825rem*var(--hdr-compact-t))]">
+            <div className="flex min-h-(--hdr-btn-h) min-w-0 flex-1 items-center overflow-x-auto overscroll-x-contain overflow-y-visible [-ms-overflow-style:none] [scrollbar-width:none] md:mr-0 xl:mr-1 [&::-webkit-scrollbar]:hidden touch-pan-x">
+              <Navbar links={visibleNavLinks} />
+            </div>
+
+            <div className="min-w-0 shrink-0">
+              <ProfileButtons />
+            </div>
           </div>
 
-          {/* Мобильные: корзина, избранное, профиль + меню */}
-          <div className="flex md:hidden items-center shrink-0 gap-0">
+          {/* Мобильные: логотип слева, действия справа */}
+          <div className="flex shrink-0 items-center gap-[clamp(0.2rem,calc(0.1rem+1.65vw),0.5625rem)] md:hidden">
             <AccountToolbar compact />
             <button
               type="button"
-              className="shrink-0 p-2 rounded-lg hover:bg-black/5 transition touch-manipulation ml-0.5"
+              className="inline-flex size-(--hdr-btn-h) min-w-(--hdr-btn-h) shrink-0 touch-manipulation items-center justify-center rounded-full border border-gray-900/14 bg-white/90 p-0 shadow-sm transition hover:bg-white hover:border-gray-900/22 box-border"
               aria-expanded={menuOpen}
               aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
               onClick={() => setMenuOpen((o) => !o)}
             >
               {menuOpen ? (
                 <svg
-                  className="w-7 h-7 text-gray-900"
+                  className="size-[calc(0.48*var(--hdr-btn-h))] shrink-0 text-gray-900"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2}
@@ -77,7 +83,7 @@ export default function Header() {
                 </svg>
               ) : (
                 <svg
-                  className="w-7 h-7 text-gray-900"
+                  className="size-[calc(0.48*var(--hdr-btn-h))] shrink-0 text-gray-900"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={2}

@@ -26,6 +26,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
   pages: {
     signIn: "/login",
+    /** Не /api/auth/error — там UnknownAction при GET; ошибки показываем на /login. */
+    error: "/login",
   },
 
   providers: [

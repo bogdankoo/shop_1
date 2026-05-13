@@ -1,18 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { RefObject } from "react";
 import { useState } from "react";
 
 type Props = {
   className?: string;
   inputClassName?: string;
   onAfterSubmit?: () => void;
+  inputRef?: RefObject<HTMLInputElement | null>;
 };
 
 export default function HeaderSearchForm({
   className = "",
   inputClassName = "",
   onAfterSubmit,
+  inputRef,
 }: Props) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -29,7 +32,8 @@ export default function HeaderSearchForm({
   return (
     <form onSubmit={handleSearch} className={`relative ${className}`}>
       <input
-        type="text"
+        ref={inputRef}
+        type="search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Поиск..."

@@ -27,7 +27,7 @@ export default function ProductPage({
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-16 animate-pulse">
+      <div className="min-h-screen w-full max-w-6xl mx-auto bg-white px-4 py-16 animate-pulse">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           <div className="bg-gray-200 rounded-2xl h-[500px]" />
           <div className="space-y-4">
@@ -43,7 +43,7 @@ export default function ProductPage({
 
   if (error || !data?.product) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-16 text-center">
+      <div className="min-h-screen w-full max-w-6xl mx-auto bg-white px-4 py-16 text-center">
         <p className="text-2xl font-semibold text-gray-700 mb-4">
           Товар не найден
         </p>
@@ -63,7 +63,7 @@ export default function ProductPage({
   const isAvailable = p.inStock ?? p.sizes.some((s) => s.inStock);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-12">
+    <div className="min-h-screen w-full max-w-6xl mx-auto bg-white px-4 py-12">
       {/* Breadcrumb */}
       <nav className="text-sm text-gray-400 mb-8 flex gap-2 items-center">
         <Link href="/" className="hover:text-black transition">
