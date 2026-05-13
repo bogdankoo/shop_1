@@ -5,11 +5,22 @@ import HeaderSearchForm from "@/components/ui/HeaderSearchForm";
 import Logo from "@/components/ui/Logo";
 import Navbar, { MAIN_NAV_LINKS } from "@/components/ui/Navbar";
 import ProfileButtons from "@/components/ui/ProfileButtons";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const { data: session } = useSession();
+
+  const visibleNavLinks = useMemo(
+    () =>
+      MAIN_NAV_LINKS.filter(
+        (link) => link.href !== "/admin" || session?.user?.isAdmin === true,
+      ),
+    [session?.user?.isAdmin],
+  );
 
   useEffect(() => {
     if (menuOpen) {
@@ -40,7 +51,7 @@ export default function Header() {
           <Logo onNavigate={closeMenu} />
 
           <div className="hidden md:flex flex-1 items-center justify-between min-w-0 gap-6">
-            <Navbar />
+            <Navbar links={visibleNavLinks} />
             <ProfileButtons />
           </div>
 
@@ -101,56 +112,56 @@ export default function Header() {
             : "translate-x-full pointer-events-none"
         }`}
       >
-            <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100 bg-gray-50/80 shrink-0">
-              <span className="font-semibold text-gray-900">Меню</span>
-              <button
-                type="button"
-                onClick={closeMenu}
-                className="p-2 rounded-lg hover:bg-gray-200/80 transition text-gray-600 touch-manipulation"
-                aria-label="Закрыть"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100 bg-gray-50/80 shrink-0">
+          <span className="font-semibold text-gray-900">Меню</span>
+          <button
+            type="button"
+            onClick={closeMenu}
+            className="p-2 rounded-lg hover:bg-gray-200/80 transition text-gray-600 touch-manipulation"
+            aria-label="Закрыть"
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 space-y-6">
-              <div>
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
-                  Поиск
-                </p>
-                <HeaderSearchForm
-                  inputClassName="w-full pl-3 pr-14 py-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/15"
-                  onAfterSubmit={closeMenu}
-                />
-              </div>
-
-              <div>
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
-                  Разделы
-                </p>
-                <nav className="flex flex-col divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
-                  {MAIN_NAV_LINKS.map(({ href, label }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={closeMenu}
-                      className="px-4 py-3.5 text-sm font-medium text-gray-800 hover:bg-gray-50 active:bg-gray-100 transition"
-                    >
-                      {label}
-                    </Link>
-                  ))}
-                </nav>
-              </div>
-            </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 space-y-6">
+          <div>
+            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+              Поиск
+            </p>
+            <HeaderSearchForm
+              inputClassName="w-full pl-3 pr-14 py-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-black/15"
+              onAfterSubmit={closeMenu}
+            />
           </div>
+
+          <div>
+            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+              Разделы
+            </p>
+            <nav className="flex flex-col divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+              {visibleNavLinks.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={closeMenu}
+                  className="px-4 py-3.5 text-sm font-medium text-gray-800 hover:bg-gray-50 active:bg-gray-100 transition"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

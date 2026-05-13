@@ -1,11 +1,41 @@
 "use client";
 
+import { registerUser } from "@/actions/register";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
+import toast from "react-hot-toast";
 
 export default function RegistrationPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+
+  const [name, setName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
+
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+    setPending(true);
+
+    const result = await registerUser(formData);
+    setPending(false);
+
+    if (result.ok) {
+      toast.success("Аккаунт успешно создан");
+      router.push("/login");
+    } else {
+      toast.error(result.error);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
@@ -26,7 +56,7 @@ export default function RegistrationPage() {
 
         {/* Card */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-          <div className="space-y-5">
+          <form className="space-y-5" onSubmit={onSubmit}>
             {/* Name row */}
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -36,6 +66,9 @@ export default function RegistrationPage() {
                 <input
                   type="text"
                   placeholder="Иван"
+                  name="firstName"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-500 transition"
                 />
               </div>
@@ -46,6 +79,9 @@ export default function RegistrationPage() {
                 <input
                   type="text"
                   placeholder="Иванов"
+                  name="lastName"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-500 transition"
                 />
               </div>
@@ -59,12 +95,15 @@ export default function RegistrationPage() {
               <input
                 type="email"
                 placeholder="you@example.com"
+                name="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-500 transition"
               />
             </div>
 
             {/* Phone */}
-            <div>
+            {/* <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 Телефон
               </label>
@@ -73,7 +112,7 @@ export default function RegistrationPage() {
                 placeholder="+380 99 000 00 00"
                 className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-500 transition"
               />
-            </div>
+            </div> */}
 
             {/* Password */}
             <div>
@@ -84,7 +123,10 @@ export default function RegistrationPage() {
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Минимум 8 символов"
+                  name="password"
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 pr-11 text-sm focus:outline-none focus:border-gray-500 transition"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   type="button"
@@ -128,7 +170,10 @@ export default function RegistrationPage() {
                 <input
                   type={showConfirm ? "text" : "password"}
                   placeholder="••••••••"
+                  name="confirmPassword"
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 pr-11 text-sm focus:outline-none focus:border-gray-500 transition"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                 />
                 <button
                   type="button"
@@ -167,7 +212,10 @@ export default function RegistrationPage() {
             <label className="flex items-start gap-2 cursor-pointer">
               <input
                 type="checkbox"
+                name="agreed"
                 className="w-4 h-4 mt-0.5 rounded border-gray-300 accent-black shrink-0"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
               />
               <span className="text-sm text-gray-600">
                 Я принимаю{" "}
@@ -189,12 +237,13 @@ export default function RegistrationPage() {
 
             {/* Submit */}
             <button
-              type="button"
+              type="submit"
+              disabled={pending}
               className="w-full bg-black text-white py-3 rounded-xl font-semibold text-sm hover:bg-gray-800 transition mt-2"
             >
-              Создать аккаунт
+              {pending ? "Создание…" : "Создать аккаунт"}
             </button>
-          </div>
+          </form>
 
           {/* Divider */}
           <div className="flex items-center gap-3 my-6">

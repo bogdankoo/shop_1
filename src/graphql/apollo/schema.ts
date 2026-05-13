@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { gql } from "graphql-tag";
+import { GraphQLError } from "graphql/error";
 
 export const typeDefs = gql`
   type SizeStock {
@@ -60,7 +61,21 @@ type ProductInput = {
   sizes?: SizeStockInputT[] | null;
 };
 
-function serializedSizesStock(inputSizes: SizeStockInputT[] | null | undefined): string {
+export type ShopGraphQLContext = {
+  isAdmin: boolean;
+};
+
+function requireAdmin(ctx: ShopGraphQLContext) {
+  if (!ctx.isAdmin) {
+    throw new GraphQLError("Недостаточно прав", {
+      extensions: { code: "FORBIDDEN" },
+    });
+  }
+}
+
+function serializedSizesStock(
+  inputSizes: SizeStockInputT[] | null | undefined,
+): string {
   const list = inputSizes ?? [];
   return JSON.stringify(list);
 }
@@ -85,7 +100,12 @@ export function buildResolvers(prisma: PrismaClient) {
       },
     },
     Mutation: {
-      deleteProduct: async (_: unknown, { id }: { id: string }) => {
+      deleteProduct: async (
+        _: unknown,
+        { id }: { id: string },
+        context: ShopGraphQLContext,
+      ) => {
+        requireAdmin(context);
         try {
           await prisma.product.delete({ where: { id: Number(id) } });
           return true;
@@ -93,7 +113,12 @@ export function buildResolvers(prisma: PrismaClient) {
           return false;
         }
       },
-      createProduct: async (_: unknown, { input }: { input: ProductInput }) => {
+      createProduct: async (
+        _: unknown,
+        { input }: { input: ProductInput },
+        context: ShopGraphQLContext,
+      ) => {
+        requireAdmin(context);
         const sizesPayload = serializedSizesStock(input.sizes);
         const product = await prisma.product.create({
           data: {
@@ -111,7 +136,9 @@ export function buildResolvers(prisma: PrismaClient) {
       updateProduct: async (
         _: unknown,
         { id, input }: { id: string; input: ProductInput },
+        context: ShopGraphQLContext,
       ) => {
+        requireAdmin(context);
         const product = await prisma.product.update({
           data: {
             title: input.title,
@@ -120,7 +147,9 @@ export function buildResolvers(prisma: PrismaClient) {
             description: input.description ?? undefined,
             material: input.material ?? undefined,
             inStock: input.inStock ?? undefined,
-            ...(input.sizes != null ? { sizesStock: serializedSizesStock(input.sizes) } : {}),
+            ...(input.sizes != null
+              ? { sizesStock: serializedSizesStock(input.sizes) }
+              : {}),
           },
           where: { id: Number(id) },
         });

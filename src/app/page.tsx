@@ -54,13 +54,15 @@ export default function Home() {
             href="/male"
             className="group relative h-72 rounded-2xl overflow-hidden block"
           >
-            <Image
-              src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&auto=format&fit=crop"
-              alt="Мужчинам"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover group-hover:scale-105 transition duration-500"
-            />
+            <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
+              <Image
+                src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&auto=format&fit=crop"
+                alt="Мужчинам"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition" />
             <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
               <span className="text-2xl font-bold mb-3">Мужчинам</span>
@@ -75,13 +77,15 @@ export default function Home() {
             href="/female"
             className="group relative h-72 rounded-2xl overflow-hidden block"
           >
-            <Image
-              src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&auto=format&fit=crop"
-              alt="Женщинам"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover group-hover:scale-105 transition duration-500"
-            />
+            <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
+              <Image
+                src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&auto=format&fit=crop"
+                alt="Женщинам"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
             <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition" />
             <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
               <span className="text-2xl font-bold mb-3">Женщинам</span>

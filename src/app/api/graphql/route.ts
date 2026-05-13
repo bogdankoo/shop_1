@@ -1,7 +1,8 @@
-import { ApolloServer } from "@apollo/server";
-import { startServerAndCreateNextHandler } from "@as-integrations/next";
+import { auth } from "@/auth";
 import { buildResolvers, typeDefs } from "@/graphql/apollo/schema";
 import { getPrisma } from "@/lib/prisma";
+import { ApolloServer } from "@apollo/server";
+import { startServerAndCreateNextHandler } from "@as-integrations/next";
 
 export const runtime = "nodejs";
 
@@ -10,11 +11,19 @@ const globalForApollo = globalThis as unknown as {
 };
 
 function createHandler() {
+  const prisma = getPrisma();
   const server = new ApolloServer({
     typeDefs,
-    resolvers: buildResolvers(getPrisma()),
+    resolvers: buildResolvers(prisma),
   });
-  return startServerAndCreateNextHandler(server);
+  return startServerAndCreateNextHandler(server, {
+    context: async () => {
+      const session = await auth();
+      return {
+        isAdmin: session?.user?.isAdmin ?? false,
+      };
+    },
+  });
 }
 
 function getHandler() {

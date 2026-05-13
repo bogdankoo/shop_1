@@ -3,6 +3,7 @@ import {
   type AdminTab,
   type FormData as ProductFormData,
 } from "@/types/editTypes";
+import { normalizeImageUrlInput } from "@/lib/normalizeImageUrl";
 import Image from "next/image";
 
 export default function CreateProductForm({
@@ -100,17 +101,21 @@ export default function CreateProductForm({
                 type="url"
                 value={form.image}
                 onChange={(e) => setForm({ ...form, image: e.target.value })}
+                onBlur={() => {
+                  const n = normalizeImageUrlInput(form.image);
+                  if (n !== form.image) setForm({ ...form, image: n });
+                }}
                 placeholder="https://images.unsplash.com/..."
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
               />
               {form.image && (
-                <div className="mt-2 w-24 h-24 rounded-lg overflow-hidden border border-gray-200">
+                <div className="relative mt-2 w-24 h-24 rounded-lg overflow-hidden border border-gray-200">
                   <Image
-                    width={96}
-                    height={96}
                     src={form.image}
                     alt="preview"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="96px"
+                    className="object-cover"
                   />
                 </div>
               )}
