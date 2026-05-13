@@ -1,1 +1,42 @@
 @import "tailwindcss";
+
+/**
+ * Transparent sticky header: the first route block starts at the viewport top,
+ * compensated by matching padding (Tailwind `-mt-[19]` / `pt-[19]`, sm `20`).
+ */
+:root {
+  --app-header-shift: 4.75rem;
+  --hdr-compact-t: 1;
+  /** Единая высота таблеток и круглых кнопок в шапке. */
+  --hdr-btn-h: 2.75rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --app-header-shift: 5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --hdr-compact-t: 1;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    /**
+     * Десктопная полоса хедера: t=1 при viewport ≥1120px (полный размер),
+     * t=0 при ≤912px (компакт), между 912 и 1120 — линейный переход (208px).
+     */
+    --hdr-compact-t: clamp(0, calc((100vw - 912px) / 208px), 1);
+    --hdr-btn-h: calc(
+      2.0625rem + (2.75rem - 2.0625rem) * var(--hdr-compact-t)
+    );
+  }
+}
+
+[data-app-main] > *:first-child {
+  margin-top: calc(-1 * var(--app-header-shift));
+  padding-top: var(--app-header-shift);
+}

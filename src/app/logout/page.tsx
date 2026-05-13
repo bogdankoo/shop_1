@@ -7,5 +7,11 @@ import { useRouter } from "next/navigation";
 export default function LogoutPage() {
   const router = useRouter();
 
-  return <LogoutConfirmModal open onCloseAction={() => router.back()} />;
+  return (
+    <>
+      {/* фон под прозрачный хедер; модалка рендерится порталом в body */}
+      <div className="min-h-screen w-full bg-gray-50" aria-hidden />
+      <LogoutConfirmModal open onCloseAction={() => router.back()} />
+    </>
+  );
 }

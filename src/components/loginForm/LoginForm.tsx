@@ -1,6 +1,7 @@
+import { getAuthErrorMessage } from "@/lib/authErrorMessages";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 export default function LoginForm() {
@@ -13,6 +14,22 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    const error = searchParams.get("error");
+    if (!error) return;
+
+    const code = searchParams.get("code");
+    const msg = getAuthErrorMessage(error, code);
+    toast.error(msg, { id: `login-query-error:${error}:${code ?? ""}` });
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("error");
+    params.delete("code");
+    params.delete("error_description");
+    const qs = params.toString();
+    router.replace(qs ? `/login?${qs}` : "/login", { scroll: false });
+  }, [router, searchParams]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

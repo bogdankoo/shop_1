@@ -15,11 +15,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
-      <body className="flex flex-col h-full">
+    <html lang="en" className="min-h-screen">
+      <body className="flex min-h-screen flex-col bg-gray-50 text-gray-900 antialiased">
         <ApolloClientProvider>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main className="min-h-0 w-full flex-1" data-app-main>
+            {children}
+          </main>
           <Footer />
         </ApolloClientProvider>
       </body>

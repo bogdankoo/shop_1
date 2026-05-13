@@ -15,9 +15,8 @@ export default function Home() {
   const featured = data?.products?.slice(0, 4) ?? [];
 
   return (
-    <main className="w-full">
-      {/* HERO */}
-      <section className="relative w-full h-screen flex items-center justify-center overflow-hidden">
+    <>
+      <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden">
         <Image
           src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1600&auto=format&fit=crop"
           alt="Hero"
@@ -221,6 +220,6 @@ export default function Home() {
           ))}
         </div>
       </section>
-    </main>
+    </>
   );
 }
