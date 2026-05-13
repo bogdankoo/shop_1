@@ -58,13 +58,15 @@ export default function AdminTabs({
                   <tr key={product.id} className="hover:bg-gray-50 transition">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <Image
-                          width={40}
-                          height={40}
-                          src={product.image}
-                          alt={product.title}
-                          className="w-10 h-10 rounded-lg object-cover bg-gray-100"
-                        />
+                        <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0">
+                          <Image
+                            src={product.image}
+                            alt={product.title}
+                            fill
+                            sizes="40px"
+                            className="object-cover"
+                          />
+                        </div>
                         <div>
                           <p className="text-sm font-medium text-gray-900">
                             {product.title}

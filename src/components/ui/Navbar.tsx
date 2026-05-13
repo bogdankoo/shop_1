@@ -1,3 +1,4 @@
+import { NavProps } from "@/types/navTypes";
 import Link from "next/link";
 
 export const MAIN_NAV_LINKS = [
@@ -9,15 +10,13 @@ export const MAIN_NAV_LINKS = [
   { href: "/admin", label: "Админ панель" },
 ] as const;
 
-export default function Navbar() {
+export default function Navbar({ links }: NavProps) {
+  const items = links ?? MAIN_NAV_LINKS;
+
   return (
     <nav className="hidden md:flex gap-8 text-sm font-medium text-gray-600">
-      {MAIN_NAV_LINKS.map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          className="hover:text-black transition"
-        >
+      {items.map(({ href, label }) => (
+        <Link key={href} href={href} className="hover:text-black transition">
           {label}
         </Link>
       ))}

@@ -58,13 +58,15 @@ export default function FavoritesPage() {
                     href={`/products/${item.id}`}
                     className="block absolute inset-0"
                   >
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      className="object-cover group-hover:scale-105 transition duration-300"
-                    />
+                    <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-105">
+                      <Image
+                        src={item.image}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="object-cover"
+                      />
+                    </div>
                   </Link>
                   <button
                     type="button"

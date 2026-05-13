@@ -1,5 +1,6 @@
 "use client";
 
+import AuthProvider from "@/components/auth/AuthProvider";
 import { ApolloProvider } from "@apollo/client/react";
 import { ReactNode } from "react";
 import { Toaster } from "react-hot-toast";
@@ -11,15 +12,17 @@ export default function ApolloClientProvider({
   children: ReactNode;
 }) {
   return (
-    <ApolloProvider client={client}>
-      {children}
-      <Toaster
-        position="bottom-right"
-        toastOptions={{
-          duration: 3000,
-          style: { fontSize: "14px", borderRadius: "10px" },
-        }}
-      />
-    </ApolloProvider>
+    <AuthProvider>
+      <ApolloProvider client={client}>
+        {children}
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            duration: 3000,
+            style: { fontSize: "14px", borderRadius: "10px" },
+          }}
+        />
+      </ApolloProvider>
+    </AuthProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { normalizeImageUrlInput } from "@/lib/normalizeImageUrl";
 import { CREATE_PRODUCT } from "@/graphql/mutations/createProduct";
 import { DELETE_PRODUCT } from "@/graphql/mutations/deleteProduct";
 import { UPDATE_PRODUCT } from "@/graphql/mutations/updateProduct";
@@ -62,7 +63,7 @@ export const useAdminProducts = () => {
     const input = {
       title: form.title,
       price: Number(form.price),
-      image: form.image,
+      image: normalizeImageUrlInput(form.image),
       description: form.description,
       material: form.material,
       inStock: form.inStock,
