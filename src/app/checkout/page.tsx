@@ -172,7 +172,7 @@ export default function CheckoutPage() {
                     name="firstName"
                     required
                     autoComplete="given-name"
-                    placeholder="Алексей"
+                    placeholder="Олександр"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -184,7 +184,7 @@ export default function CheckoutPage() {
                     name="lastName"
                     required
                     autoComplete="family-name"
-                    placeholder="Иванов"
+                    placeholder="Коваленко"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -197,7 +197,7 @@ export default function CheckoutPage() {
                     type="tel"
                     required
                     autoComplete="tel"
-                    placeholder="+7 (999) 000‑00‑00"
+                    placeholder="+380 67 123 45 67"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -263,7 +263,7 @@ export default function CheckoutPage() {
                     name="city"
                     required
                     autoComplete="address-level2"
-                    placeholder="Москва / Санкт-Петербург…"
+                    placeholder="Київ / Львів…"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -273,7 +273,7 @@ export default function CheckoutPage() {
                   </label>
                   <input
                     name="branchOrZip"
-                    placeholder="Отделение №42 / индекс 101000…"
+                    placeholder="Отделение №12 / индекс 01001…"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -284,7 +284,7 @@ export default function CheckoutPage() {
                   <input
                     name="street"
                     autoComplete="street-address"
-                    placeholder="пр-т Победы 10, подъезд 2"
+                    placeholder="вул. Хрещатик 15, подъезд 2"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>

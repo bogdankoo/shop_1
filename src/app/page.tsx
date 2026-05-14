@@ -206,7 +206,7 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              name: "Алексей М.",
+              name: "Олександр М.",
               text: "Заказывал Nike Air Max — пришли быстро, упакованы отлично. Качество как в оригинальном магазине.",
               rating: 5,
             },
@@ -216,7 +216,7 @@ export default function Home() {
               rating: 5,
             },
             {
-              name: "Дмитрий К.",
+              name: "Дмитро К.",
               text: "Взял Jordan 1 — всё чётко, оригинал подтверждён. Доставка быстрая, менеджер помог с выбором.",
               rating: 4,
             },
