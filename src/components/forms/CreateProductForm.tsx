@@ -92,6 +92,37 @@ export default function CreateProductForm({
               </div>
             </div>
 
+            {/* Пол коллекции */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Пол каталога
+              </label>
+              <div className="flex gap-3 mt-1">
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, gender: "MALE" })}
+                  className={`flex-1 py-2 rounded-lg text-sm font-medium border transition ${
+                    form.gender === "MALE"
+                      ? "bg-slate-900 border-slate-900 text-white"
+                      : "border-gray-300 text-gray-500 hover:bg-gray-50"
+                  }`}
+                >
+                  Мужская линия (EU 40–45)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, gender: "FEMALE" })}
+                  className={`flex-1 py-2 rounded-lg text-sm font-medium border transition ${
+                    form.gender === "FEMALE"
+                      ? "bg-pink-600 border-pink-600 text-white"
+                      : "border-gray-300 text-gray-500 hover:bg-gray-50"
+                  }`}
+                >
+                  Женская линия (EU 36–41)
+                </button>
+              </div>
+            </div>
+
             {/* Ссылка на картинку */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">

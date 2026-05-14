@@ -13,6 +13,7 @@ export default function RegistrationPage() {
   const [name, setName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -103,16 +104,23 @@ export default function RegistrationPage() {
             </div>
 
             {/* Phone */}
-            {/* <div>
+            <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 Телефон
               </label>
               <input
                 type="tel"
-                placeholder="+380 99 000 00 00"
+                name="phone"
+                placeholder="+7 (999) 000-00-00"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
                 className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-500 transition"
               />
-            </div> */}
+              <p className="text-xs text-gray-400 mt-1">
+                Не меньше 10 цифр. Пока без подтверждения по SMS.
+              </p>
+            </div>
 
             {/* Password */}
             <div>

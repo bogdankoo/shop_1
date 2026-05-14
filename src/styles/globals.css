@@ -30,13 +30,24 @@
      * t=0 при ≤912px (компакт), между 912 и 1120 — линейный переход (208px).
      */
     --hdr-compact-t: clamp(0, calc((100vw - 912px) / 208px), 1);
-    --hdr-btn-h: calc(
-      2.0625rem + (2.75rem - 2.0625rem) * var(--hdr-compact-t)
-    );
+    --hdr-btn-h: calc(2.0625rem + (2.75rem - 2.0625rem) * var(--hdr-compact-t));
   }
 }
 
 [data-app-main] > *:first-child {
   margin-top: calc(-1 * var(--app-header-shift));
   padding-top: var(--app-header-shift);
+}
+
+/**
+ * Главная: герой на полную высоту вьюпорта без щели серого body снизу.
+ * Превью в IDE / часть браузеров занижают `dvh`; `max(...)` берёт максимум из vh/svh/dvh.
+ */
+[data-app-main] > *:first-child.home-hero {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  box-sizing: border-box;
+  min-height: max(100vh, 100svh, 100dvh);
 }

@@ -10,6 +10,7 @@ export const GET_PRODUCT_BY_ID = gql`
       description
       material
       inStock
+      gender
       sizes {
         size
         inStock

@@ -2,7 +2,6 @@ import { normalizeImageUrlInput } from "@/lib/normalizeImageUrl";
 import { CREATE_PRODUCT } from "@/graphql/mutations/createProduct";
 import { DELETE_PRODUCT } from "@/graphql/mutations/deleteProduct";
 import { UPDATE_PRODUCT } from "@/graphql/mutations/updateProduct";
-import { GET_PRODUCTS } from "@/graphql/queries/getProducts";
 import {
   type AdminTab,
   type FormData,
@@ -15,23 +14,24 @@ import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-export const useAdminProducts = () => {
+type UseAdminProductsOptions = {
+  /** Обновить все списки товаров (каталог, админка, главная) после мутаций. */
+  invalidateProductsLists: () => Promise<unknown>;
+};
+
+export function useAdminProducts({
+  invalidateProductsLists,
+}: UseAdminProductsOptions) {
   const [activeTab, setActiveTab] = useState<AdminTab>("list");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormData>(emptyForm);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  const [deleteProduct] = useMutation(DELETE_PRODUCT, {
-    refetchQueries: [{ query: GET_PRODUCTS }],
-  });
+  const [deleteProduct] = useMutation(DELETE_PRODUCT);
 
-  const [createProduct] = useMutation(CREATE_PRODUCT, {
-    refetchQueries: [{ query: GET_PRODUCTS }],
-  });
+  const [createProduct] = useMutation(CREATE_PRODUCT);
 
-  const [updateProduct] = useMutation(UPDATE_PRODUCT, {
-    refetchQueries: [{ query: GET_PRODUCTS }],
-  });
+  const [updateProduct] = useMutation(UPDATE_PRODUCT);
 
   const handleEdit = (product: Product) => {
     const rows = sizeRowsFromProduct(product.sizes ?? []);
@@ -42,6 +42,7 @@ export const useAdminProducts = () => {
       description: product.description ?? "",
       material: product.material ?? "",
       inStock: product.inStock ?? true,
+      gender: product.gender ?? "MALE",
       sizes: rows.length > 0 ? rows : [{ size: "", inStock: true }],
     });
     setEditingId(product.id.toString());
@@ -67,6 +68,7 @@ export const useAdminProducts = () => {
       description: form.description,
       material: form.material,
       inStock: form.inStock,
+      gender: form.gender,
       sizes,
     };
 
@@ -78,6 +80,7 @@ export const useAdminProducts = () => {
         await createProduct({ variables: { input } });
         toast.success("Товар успешно добавлен");
       }
+      await invalidateProductsLists();
       setForm(emptyForm);
       setEditingId(null);
       setActiveTab("list");
@@ -91,6 +94,7 @@ export const useAdminProducts = () => {
       await deleteProduct({ variables: { id } });
       setDeleteConfirmId(null);
       toast.success("Товар удалён");
+      await invalidateProductsLists();
     } catch {
       toast.error("Не удалось удалить товар");
     }
@@ -117,4 +121,4 @@ export const useAdminProducts = () => {
     handleNewProduct,
     handleDelete,
   };
-};
+}

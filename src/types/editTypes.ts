@@ -1,4 +1,4 @@
-import type { SizeStock } from "@/types/productsTypes";
+import type { ProductGender, SizeStock } from "@/types/productsTypes";
 
 export type SizeRow = { size: string; inStock: boolean };
 
@@ -9,6 +9,7 @@ export type FormData = {
   description: string;
   material: string;
   inStock: boolean;
+  gender: ProductGender;
   sizes: SizeRow[];
 };
 
@@ -26,6 +27,7 @@ export const emptyForm: FormData = {
   description: "",
   material: "",
   inStock: true,
+  gender: "MALE",
   sizes: euShoePreset(),
 };
 
@@ -54,6 +56,7 @@ export type EditableProduct = {
   price: number;
   image: string;
   inStock: boolean | null;
+  gender: ProductGender;
   description?: string | null;
   material?: string | null;
   sizes: SizeStock[];

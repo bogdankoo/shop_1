@@ -1,0 +1,36 @@
+import { PRODUCTS_PAGE_SIZE } from "@/graphql/queries/getProducts";
+
+/** Согласовано с резолвером `normalizeProductsArgs` (max clamp). */
+export const MAX_CATALOG_PAGE_SIZE = 48;
+
+/** Читает `page` и `limit` из query-параметров каталога. */
+export function parseCatalogPagination(searchParams: URLSearchParams): {
+  page: number;
+  limit: number;
+} {
+  const pageRaw = searchParams.get("page");
+  const pageNum = Number.parseInt(pageRaw ?? "1", 10);
+  const page = Number.isFinite(pageNum) ? Math.max(1, Math.floor(pageNum)) : 1;
+
+  const limitRaw = searchParams.get("limit");
+  const limitNum = Number.parseInt(limitRaw ?? "", 10);
+  const fallback = PRODUCTS_PAGE_SIZE;
+  const limit =
+    Number.isFinite(limitNum) && limitNum >= 1
+      ? Math.min(MAX_CATALOG_PAGE_SIZE, Math.floor(limitNum))
+      : fallback;
+
+  return { page, limit };
+}
+
+export function mergeCatalogSearchParams(
+  prev: URLSearchParams,
+  patch: Record<string, string | null>,
+): URLSearchParams {
+  const next = new URLSearchParams(prev.toString());
+  for (const [k, v] of Object.entries(patch)) {
+    if (v == null || v === "") next.delete(k);
+    else next.set(k, v);
+  }
+  return next;
+}

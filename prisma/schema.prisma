@@ -9,15 +9,21 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ProductGender {
+  MALE
+  FEMALE
+}
+
 model Product {
-  id          Int     @id @default(autoincrement())
+  id          Int           @id @default(autoincrement())
   title       String
   price       Float
   image       String
-  description String  @default("")
-  material    String  @default("")
-  inStock     Boolean @default(true)
-  sizesStock  String  @default("[]")
+  description String        @default("")
+  material    String        @default("")
+  inStock     Boolean       @default(true)
+  sizesStock  String        @default("[]")
+  gender      ProductGender @default(MALE)
 }
 
 model User {
@@ -28,9 +34,48 @@ model User {
   image String?
 
   passwordHash String?
+  /** Мобильный телефон, без верификации по SMS */
+  phone String?
 
   accounts Account[]
   sessions Session[]
+  orders   Order[]
+}
+
+model Order {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /** PLACED, CANCELLED, … — текстовый статус для админки/ЛК */
+  status           String   @default("PLACED")
+  currency         String   @default("USD")
+  subtotal         Float
+  deliveryFee      Float
+  total            Float
+  deliveryMethodId String
+  recipientName    String
+  recipientPhone   String
+  recipientEmail   String?
+  /** Місто, відділення, вулиця, коментар — зліпок для історії */
+  shippingSummary  String   @db.Text
+  lines            OrderLine[]
+  createdAt        DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model OrderLine {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  title     String
+  price     Float
+  image     String
+  size      Int
+  quantity  Int
+
+  @@index([orderId])
 }
 
 model Account {
