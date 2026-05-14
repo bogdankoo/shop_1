@@ -39,6 +39,8 @@ export default function AdminPage() {
       minPrice: null,
       maxPrice: null,
       sort: null,
+      category: null,
+      sizeEu: null,
     }),
     [page],
   );

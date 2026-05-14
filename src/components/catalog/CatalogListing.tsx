@@ -18,6 +18,11 @@ function CatalogListingInner({ gender }: { gender: CatalogGender }) {
     loading,
     error,
     categories,
+    euSizes,
+    categorySelectValue,
+    sizeSelectValue,
+    setFacetCategory,
+    setFacetSizeEuStr,
     minPrice,
     maxPrice,
     search,
@@ -49,28 +54,44 @@ function CatalogListingInner({ gender }: { gender: CatalogGender }) {
           <p className={t.heroSubtitle}>{t.subtitle}</p>
         </div>
       </section>
-      <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="max-w-6xl mx-auto px-4 py-6 md:py-10 grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-8">
         <aside className={t.asideSection}>
           <div>
-            <h3 className={t.asideHeading}>Категории</h3>
-            <div className={t.categoryWrap}>
-              {categories.map((category) => (
-                <p key={category} className={t.categoryItem}>
-                  {category}
-                </p>
+            <label htmlFor={`catalog-category-${gender}`} className={t.asideHeading}>
+              Категории
+            </label>
+            <select
+              id={`catalog-category-${gender}`}
+              className={`${t.sortSelect} mt-1 w-full min-h-10`}
+              value={categorySelectValue}
+              onChange={(e) => setFacetCategory(e.target.value)}
+            >
+              <option value="">Все категории</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
           <div>
-            <h3 className={t.asideHeading}>{t.sizeSectionHeading}</h3>
-            <div className="flex flex-wrap gap-2 text-sm">
-              {t.sizeLabels.map((label) => (
-                <span key={label} className={t.sizeChip}>
-                  {label}
-                </span>
+            <label htmlFor={`catalog-size-${gender}`} className={t.asideHeading}>
+              {t.sizeSectionHeading}
+            </label>
+            <select
+              id={`catalog-size-${gender}`}
+              className={`${t.sortSelect} mt-1 w-full min-h-10`}
+              value={sizeSelectValue}
+              onChange={(e) => setFacetSizeEuStr(e.target.value)}
+            >
+              <option value="">Любой размер</option>
+              {euSizes.map((s) => (
+                <option key={s} value={s}>
+                  EU {s}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
           <div>
@@ -103,12 +124,12 @@ function CatalogListingInner({ gender }: { gender: CatalogGender }) {
         </aside>
 
         <section className="md:col-span-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 mb-4 md:mb-6">
             <p className={t.toolbarCount}>
               Найдено товаров: {loading ? "…" : totalCount}
             </p>
-            <div className="flex items-center gap-3 sm:ml-auto">
-              <div className="relative">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:ml-auto min-w-0">
+              <div className="relative flex-1 min-w-0 sm:flex-initial">
                 <svg
                   className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
                   fill="none"
@@ -124,7 +145,7 @@ function CatalogListingInner({ gender }: { gender: CatalogGender }) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Поиск по товарам..."
-                  className="pl-9 pr-8 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-gray-500 w-52"
+                  className="w-full min-w-0 pl-9 pr-8 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-gray-500 sm:w-52 sm:max-w-none"
                 />
                 {search ? (
                   <button
@@ -238,7 +259,7 @@ function CatalogListingInner({ gender }: { gender: CatalogGender }) {
         </section>
       </div>
 
-      <section className="bg-black text-white py-14 mt-10">
+      <section className="bg-black text-white py-8 mt-8 md:py-14 md:mt-10">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <h2 className="text-2xl font-bold mb-2">Новая коллекция уже здесь</h2>
           <p className="text-gray-300">

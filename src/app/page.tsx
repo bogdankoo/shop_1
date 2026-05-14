@@ -25,6 +25,8 @@ export default function Home() {
       minPrice: null,
       maxPrice: null,
       sort: null,
+      category: null,
+      sizeEu: null,
     }),
     [],
   );
