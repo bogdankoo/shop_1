@@ -1,7 +1,4 @@
-import type {
-  Prisma,
-  PrismaClient,
-} from "@/generated/prisma/client";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { ProductGender } from "@/generated/prisma/client";
 import { gql } from "graphql-tag";
 import { GraphQLError } from "graphql/error";
@@ -49,6 +46,8 @@ export const typeDefs = gql`
       minPrice: Float
       maxPrice: Float
       sort: ProductSort
+      category: String
+      sizeEu: Int
     ): ProductConnection!
     product(id: ID!): Product
   }
@@ -133,27 +132,60 @@ function normalizeProductsArgs(raw: Record<string, unknown>): {
     typeof raw.limit === "number" && Number.isFinite(raw.limit)
       ? raw.limit
       : DEFAULT_PRODUCT_LIMIT;
-  const limit = Math.min(
-    Math.max(1, limitRaw),
-    MAX_PRODUCT_LIMIT,
-  );
+  const limit = Math.min(Math.max(1, limitRaw), MAX_PRODUCT_LIMIT);
 
   const where: Prisma.ProductWhereInput = {};
+
+  const search =
+    typeof raw.search === "string" ? raw.search.trim().slice(0, 120) : "";
+  const category =
+    typeof raw.category === "string" ? raw.category.trim().slice(0, 48) : "";
+
+  const sizeEuRaw = raw.sizeEu;
+  let sizeEu: number | undefined;
+  if (
+    typeof sizeEuRaw === "number" &&
+    Number.isFinite(sizeEuRaw) &&
+    Math.floor(sizeEuRaw) === sizeEuRaw
+  ) {
+    const s = Math.floor(sizeEuRaw);
+    if (s >= 28 && s <= 55) sizeEu = s;
+  }
+
+  const andParts: Prisma.ProductWhereInput[] = [];
+
+  if (search.length > 0) {
+    andParts.push({
+      title: { contains: search, mode: "insensitive" },
+    });
+  }
+
+  if (category.length > 0) {
+    andParts.push({
+      OR: [
+        { title: { contains: category, mode: "insensitive" } },
+        { description: { contains: category, mode: "insensitive" } },
+        { material: { contains: category, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (sizeEu !== undefined) {
+    /** Поле хранится как JSON-текст; ищем вхождение `"size":<n>,` чтобы не смешать 4 и 41 */
+    andParts.push({
+      sizesStock: { contains: `"size":${sizeEu},` },
+    });
+  }
+
+  if (andParts.length > 0) {
+    where.AND = andParts;
+  }
 
   const g = raw.gender as string | null | undefined | ProductGender;
   if (g === "FEMALE" || g === ProductGender.FEMALE) {
     where.gender = ProductGender.FEMALE;
   } else if (g === "MALE" || g === ProductGender.MALE) {
     where.gender = ProductGender.MALE;
-  }
-
-  const search =
-    typeof raw.search === "string" ? raw.search.trim().slice(0, 120) : "";
-  if (search.length > 0) {
-    where.title = {
-      contains: search,
-      mode: "insensitive",
-    };
   }
 
   const min =
@@ -212,6 +244,8 @@ export function buildResolvers(prisma: PrismaClient) {
           minPrice?: number | null;
           maxPrice?: number | null;
           sort?: string | null;
+          category?: string | null;
+          sizeEu?: number | null;
         },
       ) => {
         const { offset, limit, where, orderBy } = normalizeProductsArgs(

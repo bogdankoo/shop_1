@@ -1,6 +1,6 @@
 import type { ProductsData } from "@/types/productsTypes";
-import { gql } from "@apollo/client";
 import type { TypedDocumentNode } from "@apollo/client";
+import { gql } from "@apollo/client";
 import { client } from "../client";
 
 /** Размер страницы каталога и админ-списка */
@@ -19,6 +19,8 @@ export type GetProductsVariables = {
   minPrice?: number | null;
   maxPrice?: number | null;
   sort?: ProductSortInput | null;
+  category?: string | null;
+  sizeEu?: number | null;
 };
 
 export const GET_PRODUCTS: TypedDocumentNode<
@@ -33,6 +35,8 @@ export const GET_PRODUCTS: TypedDocumentNode<
     $minPrice: Float
     $maxPrice: Float
     $sort: ProductSort
+    $category: String
+    $sizeEu: Int
   ) {
     products(
       offset: $offset
@@ -42,6 +46,8 @@ export const GET_PRODUCTS: TypedDocumentNode<
       minPrice: $minPrice
       maxPrice: $maxPrice
       sort: $sort
+      category: $category
+      sizeEu: $sizeEu
     ) {
       totalCount
       nodes {
@@ -61,8 +67,6 @@ export const GET_PRODUCTS: TypedDocumentNode<
     }
   }
 `;
-
-
 
 export async function getProducts(variables: GetProductsVariables) {
   const { data } = await client.query<ProductsData>({

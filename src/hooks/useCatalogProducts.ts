@@ -1,5 +1,6 @@
 import {
   CLOTHES_CATEGORY,
+  catalogEuSizesForGender,
   type CatalogGender,
   PRODUCT_SIDEBAR_CATEGORIES,
 } from "@/config/catalog";
@@ -14,6 +15,7 @@ import {
 } from "@/graphql/fetchProductsList";
 import {
   mergeCatalogSearchParams,
+  parseCatalogFacetParams,
   parseCatalogPagination,
 } from "@/lib/catalogUrl";
 import { useQuery } from "@tanstack/react-query";
@@ -43,6 +45,14 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
   const { page: urlPage, limit: urlLimit } = useMemo(
     () =>
       parseCatalogPagination(
+        new URLSearchParams(searchParamsSerialized),
+      ),
+    [searchParamsSerialized],
+  );
+
+  const { category: facetCategory, sizeEu: facetSizeEu } = useMemo(
+    () =>
+      parseCatalogFacetParams(
         new URLSearchParams(searchParamsSerialized),
       ),
     [searchParamsSerialized],
@@ -90,7 +100,7 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
   /** Синхронизация поисковой строки с `?q=` (общий каталог). */
   useEffect(() => {
     if (gender !== "all") return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync input with router `?q=`
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync search box with router `?q=`
     setSearch(urlQ);
   }, [gender, urlQ]);
 
@@ -103,8 +113,8 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
     return null;
   }, [sortOrder]);
 
-  /** Сброс `page` в URL только при смене фильтров / раздела (не при первом маунте). */
-  const filterSig = `${gender}|${debouncedSearch}|${debouncedMinStr}|${debouncedMaxStr}|${sortOrder}|${urlQ}`;
+  /** Сброс `page` при смене фильтров. */
+  const filterSig = `${gender}|${debouncedSearch}|${debouncedMinStr}|${debouncedMaxStr}|${sortOrder}|${urlQ}|${facetCategory}|${facetSizeEu ?? ""}`;
   const prevFilterSig = useRef<string | null>(null);
   useEffect(() => {
     if (prevFilterSig.current === null) {
@@ -117,6 +127,11 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
     patchSearchParams({ page: "1" });
   }, [filterSig, patchSearchParams, urlPage]);
 
+  const graphqlCategory =
+    facetCategory.trim().slice(0, 48).length > 0
+      ? facetCategory.trim().slice(0, 48)
+      : null;
+
   const variables: GetProductsVariables = useMemo(() => {
     const base: GetProductsVariables = {
       offset: (urlPage - 1) * urlLimit,
@@ -125,6 +140,8 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
       minPrice: minPriceArg ?? null,
       maxPrice: maxPriceArg ?? null,
       sort: sortGql,
+      category: graphqlCategory,
+      sizeEu: facetSizeEu ?? null,
     };
 
     if (gender === "all") return { ...base, gender: null };
@@ -137,6 +154,8 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
     minPriceArg,
     maxPriceArg,
     sortGql,
+    graphqlCategory,
+    facetSizeEu,
   ]);
 
   const catalogQueryKey = productsListQueryKey(variables);
@@ -150,9 +169,6 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
   const totalPages =
     totalCount === 0 ? 1 : Math.ceil(totalCount / urlLimit);
 
-  /**
-   * Поджимаем только при уже полученном ответе (есть данные ключей этого запроса).
-   */
   useEffect(() => {
     if (!data?.products) return;
     if (urlPage <= totalPages) return;
@@ -173,6 +189,41 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
     return CLOTHES_CATEGORY.male;
   }, [gender]);
 
+  const euSizes = useMemo(() => catalogEuSizesForGender(gender), [gender]);
+
+  const setFacetCategory = useCallback(
+    (value: string) => {
+      patchSearchParams({
+        cat: value.trim() !== "" ? encodeURIComponent(value.trim()) : null,
+        page: "1",
+      });
+    },
+    [patchSearchParams],
+  );
+
+  const setFacetSizeEuStr = useCallback(
+    (value: string) => {
+      const v = value.trim();
+      patchSearchParams({
+        eu: v !== "" ? v : null,
+        page: "1",
+      });
+    },
+    [patchSearchParams],
+  );
+
+  const categorySelectValue =
+    facetCategory.trim() !== "" &&
+    categories.some((c) => c === facetCategory.trim())
+      ? facetCategory.trim()
+      : "";
+
+  const sizeSelectValue =
+    facetSizeEu !== undefined &&
+    euSizes.includes(String(facetSizeEu))
+      ? String(facetSizeEu)
+      : "";
+
   const activePriceFilter =
     minPriceArg !== undefined || maxPriceArg !== undefined;
 
@@ -185,6 +236,13 @@ export function useCatalogProducts({ gender }: UseCatalogProductsArgs) {
           ? new Error(String(error))
           : undefined,
     categories,
+    euSizes,
+    facetCategory,
+    facetSizeEu,
+    categorySelectValue,
+    sizeSelectValue,
+    setFacetCategory,
+    setFacetSizeEuStr,
     products: nodes,
     totalCount,
     totalPages,

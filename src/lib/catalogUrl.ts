@@ -23,6 +23,32 @@ export function parseCatalogPagination(searchParams: URLSearchParams): {
   return { page, limit };
 }
 
+/** `cat` и `eu` для фильтров каталога (синхрон с GraphQL category / sizeEu). */
+export function parseCatalogFacetParams(searchParams: URLSearchParams): {
+  category: string;
+  sizeEu: number | undefined;
+} {
+  const rawCat = searchParams.get("cat");
+  let category = "";
+  if (rawCat !== null && rawCat !== "") {
+    try {
+      category = decodeURIComponent(rawCat.replace(/\+/g, " "));
+    } catch {
+      category = rawCat;
+    }
+    if (category.length > 120) category = category.slice(0, 120);
+  }
+
+  let sizeEu: number | undefined;
+  const euRaw = searchParams.get("eu");
+  if (euRaw !== null && euRaw !== "") {
+    const n = Number.parseInt(euRaw, 10);
+    if (Number.isFinite(n) && n >= 28 && n <= 55) sizeEu = n;
+  }
+
+  return { category, sizeEu };
+}
+
 export function mergeCatalogSearchParams(
   prev: URLSearchParams,
   patch: Record<string, string | null>,

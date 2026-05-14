@@ -24,6 +24,8 @@ export function productsListQueryKey(variables: GetProductsVariables) {
       minPrice: variables.minPrice ?? null,
       maxPrice: variables.maxPrice ?? null,
       sort: variables.sort ?? null,
+      category: variables.category ?? null,
+      sizeEu: variables.sizeEu ?? null,
     },
   ] as const;
 }

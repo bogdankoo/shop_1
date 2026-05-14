@@ -30,18 +30,18 @@ export default function ProductCard({ p }: { p: CardProduct }) {
 
   return (
     <>
-      <div className="h-full flex flex-col bg-gray-50 border border-gray-300 rounded-xl p-4 hover:border-blue-400 shadow-sm transition">
-        <div className="relative w-full h-48 mb-3 shrink-0">
+      <div className="h-full flex flex-col bg-gray-50 border border-gray-300 rounded-lg p-2 shadow-sm hover:border-blue-400 sm:rounded-xl sm:p-4 transition">
+        <div className="relative w-full h-32 mb-2 shrink-0 sm:h-48 sm:mb-3">
           <Link
             href={`/products/${p.id}`}
-            className="block relative w-full h-full overflow-hidden rounded-lg"
+            className="block relative w-full h-full overflow-hidden rounded-md sm:rounded-lg"
           >
             <Image
               key={p.id}
               src={p.image}
               alt={p.title}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className="object-cover"
             />
           </Link>
@@ -52,7 +52,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
               isFavorite ? "Убрать из избранного" : "Добавить в избранное"
             }
             aria-pressed={isFavorite}
-            className={`absolute top-2 right-2 z-10 w-10 h-10 rounded-full flex items-center justify-center shadow-md transition backdrop-blur-sm cursor-pointer hover:scale-105 ${
+            className={`absolute top-1.5 right-1.5 z-10 sm:top-2 sm:right-2 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md transition backdrop-blur-sm cursor-pointer hover:scale-105 ${
               isFavorite
                 ? "bg-white text-red-500"
                 : "bg-white/90 text-gray-500 hover:text-red-400"
@@ -60,7 +60,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
           >
             {isFavorite ? (
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4 sm:w-5 sm:h-5"
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden
@@ -69,7 +69,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
               </svg>
             ) : (
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4 sm:w-5 sm:h-5"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -84,8 +84,12 @@ export default function ProductCard({ p }: { p: CardProduct }) {
 
         <div className="flex flex-col flex-1 min-h-0">
           <Link href={`/products/${p.id}`} className="block">
-            <h2 className="font-semibold text-lg hover:underline">{p.title}</h2>
-            <p className="text-gray-600 mt-1">${p.price}</p>
+            <h2 className="font-semibold text-sm leading-snug hover:underline sm:text-lg line-clamp-2">
+              {p.title}
+            </h2>
+            <p className="text-gray-600 mt-0.5 text-xs sm:mt-1 sm:text-base">
+              ${p.price}
+            </p>
           </Link>
           <button
             type="button"
@@ -94,7 +98,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
               e.stopPropagation();
               setCartModalOpen(true);
             }}
-            className="mt-auto w-full bg-black text-white py-2 rounded-lg hover:bg-gray-800 transition cursor-pointer"
+            className="mt-auto w-full bg-black text-white py-1.5 text-xs rounded-md hover:bg-gray-800 transition cursor-pointer sm:py-2 sm:rounded-lg sm:text-sm"
           >
             В корзину
           </button>
