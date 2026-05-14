@@ -7,6 +7,13 @@ import { getPrisma } from "./lib/prisma";
 const prisma = getPrisma();
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  /**
+   * Обязательно для Next.js: маршрут лежит в `app/api/auth/[...nextauth]`.
+   * Иначе при AUTH_URL с лишним pathname (например `/login`) env-подстановка
+   * перезапишет basePath → парсинг `/api/auth/session` падает → 400 Bad Request.
+   */
+  basePath: "/api/auth",
+
   /** На Vercel за прокси — чтобы корректно понимался хост (редиректы, callbacks). */
 
   trustHost: true,
