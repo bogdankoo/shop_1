@@ -3,7 +3,7 @@ import { CartItem } from "@/types/cartTypes";
 import toast from "react-hot-toast";
 
 export default function useCart() {
-  const cart = useShopStore((s) => s.cart);
+  const cart = useShopStore((s) => s.sessions[s.activeKey]?.cart ?? []);
 
   function addToCart(item: Omit<CartItem, "quantity">) {
     useShopStore.getState().addToCart(item);

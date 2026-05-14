@@ -9,8 +9,9 @@ import { useState } from "react";
 
 export default function ProductCard({ p }: { p: CardProduct }) {
   const [cartModalOpen, setCartModalOpen] = useState(false);
-  const isFavorite = useShopStore((s) =>
-    s.favorites.some((f) => f.id === p.id),
+  const isFavorite = useShopStore(
+    (s) =>
+      s.sessions[s.activeKey]?.favorites?.some((f) => f.id === p.id) ?? false,
   );
 
   function handleToggleFavorite(e: React.MouseEvent) {

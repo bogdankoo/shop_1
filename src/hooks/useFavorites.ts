@@ -3,7 +3,9 @@ import { FavoritesItem } from "@/types/favoritesTypes";
 import toast from "react-hot-toast";
 
 export default function useFavorites() {
-  const favorites = useShopStore((s) => s.favorites);
+  const favorites = useShopStore(
+    (s) => s.sessions[s.activeKey]?.favorites ?? [],
+  );
 
   function addToFavorites(item: FavoritesItem) {
     useShopStore.getState().addToFavorites(item);

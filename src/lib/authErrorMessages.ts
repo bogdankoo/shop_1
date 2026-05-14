@@ -18,6 +18,8 @@ export function getAuthErrorMessage(error: string, code: string | null): string 
       "Сессия формы истекла. Обновите страницу и войдите снова.",
     BrokenAuthLink:
       "Ссылка на вход была устаревшей. Войдите снова с этой страницы.",
+    UnknownAction:
+      "Сбой провайдера входа на сервере. Проверьте AUTH_URL (точный URL продакшена, без слэша в конце), AUTH_SECRET и перезапуск после деплоя.",
     Default: "Не удалось войти. Попробуйте ещё раз.",
   };
 
