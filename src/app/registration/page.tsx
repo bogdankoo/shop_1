@@ -66,7 +66,7 @@ export default function RegistrationPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="Иван"
+                  placeholder="Олександр"
                   name="firstName"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -79,7 +79,7 @@ export default function RegistrationPage() {
                 </label>
                 <input
                   type="text"
-                  placeholder="Иванов"
+                  placeholder="Коваленко"
                   name="lastName"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
@@ -111,7 +111,7 @@ export default function RegistrationPage() {
               <input
                 type="tel"
                 name="phone"
-                placeholder="+7 (999) 000-00-00"
+                placeholder="+380 67 123 45 67"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 autoComplete="tel"
