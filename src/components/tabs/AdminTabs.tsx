@@ -54,8 +54,21 @@ export default function AdminTabs({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {products.map((product) => (
-                  <tr key={product.id} className="hover:bg-gray-50 transition">
+                {products.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-12 text-center text-sm text-gray-500"
+                    >
+                      Список пуст — добавь товар вкладкой «Создать товар»
+                    </td>
+                  </tr>
+                ) : (
+                  products.map((product) => (
+                    <tr
+                      key={product.id}
+                      className="hover:bg-gray-50 transition"
+                    >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-gray-100 shrink-0">
@@ -72,7 +85,12 @@ export default function AdminTabs({
                             {product.title}
                           </p>
                           <p className="text-xs text-gray-400">
-                            ID: {product.id}
+                            ID: {product.id} ·{" "}
+                            <span className="text-gray-500">
+                              {product.gender === "FEMALE"
+                                ? "Женские"
+                                : "Мужские"}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -130,7 +148,8 @@ export default function AdminTabs({
                       </div>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           )}

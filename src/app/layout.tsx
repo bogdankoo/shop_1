@@ -16,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="min-h-screen">
-      <body className="flex min-h-screen flex-col bg-gray-50 text-gray-900 antialiased">
+      <body className="flex min-h-screen flex-col overflow-x-hidden bg-gray-50 text-gray-900 antialiased">
         <ApolloClientProvider>
           <Header />
           <main className="min-h-0 w-full flex-1" data-app-main>

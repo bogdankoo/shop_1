@@ -20,12 +20,25 @@ export async function registerUser(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "").trim();
   const confirm = String(formData.get("confirmPassword") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
 
   if (!firstName || !lastName) {
     return { ok: false, error: "Имя и фамилия обязательны" };
   }
 
   const normalizedEmail = normalizeEmail(email);
+
+  if (!phone) {
+    return { ok: false, error: "Укажите номер телефона" };
+  }
+
+  const digitCount = phone.replace(/\D/g, "").length;
+  if (digitCount < 10) {
+    return {
+      ok: false,
+      error: "В номере должно быть не меньше 10 цифр",
+    };
+  }
 
   if (!normalizedEmail || !normalizedEmail.includes("@")) {
     return { ok: false, error: "Укажите корректный email" };
@@ -56,6 +69,7 @@ export async function registerUser(
       data: {
         email: normalizedEmail,
         name,
+        phone,
         passwordHash,
       },
     });

@@ -1,28 +1,53 @@
 "use client";
 
 import ProductCard from "@/components/product/ProductCard";
-import { GET_PRODUCTS } from "@/graphql/queries/getProducts";
-import type { Product, ProductsData } from "@/types/productsTypes";
-import { useQuery } from "@apollo/client/react";
+import {
+  FEATURED_PRODUCTS_LIMIT,
+  type GetProductsVariables,
+} from "@/graphql/queries/getProducts";
+import {
+  fetchProductsList,
+  productsListQueryKey,
+} from "@/graphql/fetchProductsList";
+import type { Product } from "@/types/productsTypes";
+import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
+import { useMemo } from "react";
 
 export default function Home() {
-  const { data } = useQuery<ProductsData>(GET_PRODUCTS, {
-    fetchPolicy: "network-only",
+  const featuredVars = useMemo<GetProductsVariables>(
+    () => ({
+      offset: 0,
+      limit: FEATURED_PRODUCTS_LIMIT,
+      gender: null,
+      search: null,
+      minPrice: null,
+      maxPrice: null,
+      sort: null,
+    }),
+    [],
+  );
+
+  const { data } = useQuery({
+    queryKey: productsListQueryKey(featuredVars),
+    queryFn: () => fetchProductsList(featuredVars),
   });
 
-  const featured = data?.products?.slice(0, 4) ?? [];
+  const featured = data?.products?.nodes ?? [];
 
   return (
     <>
-      <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden">
+      <section
+        className="home-hero relative isolate w-full shrink-0 flex items-center justify-center overflow-hidden bg-neutral-950"
+        aria-label="Главный баннер"
+      >
         <Image
           src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1600&auto=format&fit=crop"
-          alt="Hero"
+          alt="Кроссовки"
           fill
           sizes="100vw"
-          className="object-cover"
+          className="pointer-events-none select-none scale-[1.02] object-cover object-center"
           priority
         />
         <div className="absolute inset-0 bg-black/50" />
@@ -211,7 +236,7 @@ export default function Home() {
                 ))}
               </div>
               <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                "{review.text}"
+                «{review.text}»
               </p>
               <p className="font-semibold text-sm text-gray-900">
                 {review.name}

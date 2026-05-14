@@ -2,15 +2,73 @@
 
 import CreateProductForm from "@/components/forms/CreateProductForm";
 import AdminTabs from "@/components/tabs/AdminTabs";
-import { GET_PRODUCTS } from "@/graphql/queries/getProducts";
+import PaginationBar from "@/components/ui/PaginationBar";
+import {
+  PRODUCTS_QUERY_ROOT,
+  fetchProductsList,
+  productsListQueryKey,
+} from "@/graphql/fetchProductsList";
+import {
+  type GetProductsVariables,
+  PRODUCTS_PAGE_SIZE,
+} from "@/graphql/queries/getProducts";
 import { useAdminProducts } from "@/hooks/useAdminProducts";
-import type { ProductsData } from "@/types/productsTypes";
-import { useQuery } from "@apollo/client/react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function AdminPage() {
-  const { data, loading, error } = useQuery<ProductsData>(GET_PRODUCTS, {
-    fetchPolicy: "network-only",
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const skipScrollOnMount = useRef(true);
+
+  /** Прокрутка наверх при смене страницы списка (не при первом открытии панели). */
+  useEffect(() => {
+    if (skipScrollOnMount.current) {
+      skipScrollOnMount.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [page]);
+
+  const variables = useMemo<GetProductsVariables>(
+    () => ({
+      offset: (page - 1) * PRODUCTS_PAGE_SIZE,
+      limit: PRODUCTS_PAGE_SIZE,
+      gender: null,
+      search: null,
+      minPrice: null,
+      maxPrice: null,
+      sort: null,
+    }),
+    [page],
+  );
+
+  const { data, isPending: loading, error } = useQuery({
+    queryKey: productsListQueryKey(variables),
+    queryFn: () => fetchProductsList(variables),
   });
+
+  const nodes = data?.products?.nodes ?? [];
+  const totalCount = data?.products?.totalCount ?? 0;
+  const totalPages =
+    totalCount === 0 ? 1 : Math.ceil(totalCount / PRODUCTS_PAGE_SIZE);
+
+  const queryError =
+    error instanceof Error
+      ? error
+      : error
+        ? new Error(String(error))
+        : null;
+
+  /**
+   * Без промежутка «нет данных»: при активном запросе `isPending` не даём ошибочного поджатия страницы.
+   */
+  useEffect(() => {
+    if (loading) return;
+    if (page <= totalPages) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- align page index with totalCount after list shrinks
+    setPage(totalPages);
+  }, [loading, page, totalPages]);
 
   const {
     form,
@@ -24,9 +82,10 @@ export default function AdminPage() {
     handleSubmit,
     handleNewProduct,
     handleDelete,
-  } = useAdminProducts();
-
-  const products = data?.products ?? [];
+  } = useAdminProducts({
+    invalidateProductsLists: () =>
+      queryClient.invalidateQueries({ queryKey: [...PRODUCTS_QUERY_ROOT] }),
+  });
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -62,7 +121,7 @@ export default function AdminPage() {
           >
             Список товаров
             <span className="ml-2 bg-gray-200 text-gray-600 text-xs px-1.5 py-0.5 rounded-full">
-              {products.length}
+              {totalCount}
             </span>
           </button>
           <button
@@ -82,13 +141,25 @@ export default function AdminPage() {
         <AdminTabs
           activeTab={activeTab}
           loading={loading}
-          error={error ?? null}
-          products={products}
+          error={queryError}
+          products={nodes}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
           deleteConfirmId={deleteConfirmId}
           setDeleteConfirmId={setDeleteConfirmId}
         />
+
+        {activeTab === "list" && totalCount > 0 ? (
+          <div className="mt-4">
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              totalCount={totalCount}
+              pageSize={PRODUCTS_PAGE_SIZE}
+              onPageChange={setPage}
+            />
+          </div>
+        ) : null}
 
         {/* CREATE / EDIT TAB */}
         <CreateProductForm

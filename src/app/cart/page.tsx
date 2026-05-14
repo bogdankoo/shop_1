@@ -16,7 +16,9 @@ export default function CartPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Корзина</h1>
-            <p className="text-sm text-gray-400 mt-1">{cart.length} товара</p>
+            <p className="text-sm text-gray-400 mt-1">
+              Позиций в корзине: {cart.length}
+            </p>
           </div>
           {cart.length > 0 && (
             <button

@@ -1,6 +1,7 @@
 "use client";
 
 import AuthProvider from "@/components/auth/AuthProvider";
+import TanStackQueryProvider from "@/providers/QueryClientProvider";
 import { ApolloProvider } from "@apollo/client/react";
 import { ReactNode } from "react";
 import { Toaster } from "react-hot-toast";
@@ -14,7 +15,9 @@ export default function ApolloClientProvider({
   return (
     <AuthProvider>
       <ApolloProvider client={client}>
-        {children}
+        <TanStackQueryProvider>
+          {children}
+        </TanStackQueryProvider>
         <Toaster
           position="bottom-right"
           toastOptions={{

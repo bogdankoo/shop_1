@@ -1,11 +1,31 @@
-import type { PrismaClient } from "@/generated/prisma/client";
+import type {
+  Prisma,
+  PrismaClient,
+} from "@/generated/prisma/client";
+import { ProductGender } from "@/generated/prisma/client";
 import { gql } from "graphql-tag";
 import { GraphQLError } from "graphql/error";
 
 export const typeDefs = gql`
+  enum ProductGender {
+    MALE
+    FEMALE
+  }
+
+  enum ProductSort {
+    DEFAULT
+    PRICE_ASC
+    PRICE_DESC
+  }
+
   type SizeStock {
     size: Int!
     inStock: Boolean!
+  }
+
+  type ProductConnection {
+    nodes: [Product!]!
+    totalCount: Int!
   }
 
   type Product {
@@ -16,11 +36,20 @@ export const typeDefs = gql`
     description: String
     material: String
     inStock: Boolean
+    gender: ProductGender!
     sizes: [SizeStock!]!
   }
 
   type Query {
-    products: [Product!]!
+    products(
+      offset: Int
+      limit: Int
+      gender: ProductGender
+      search: String
+      minPrice: Float
+      maxPrice: Float
+      sort: ProductSort
+    ): ProductConnection!
     product(id: ID!): Product
   }
 
@@ -36,6 +65,7 @@ export const typeDefs = gql`
     description: String
     material: String
     inStock: Boolean
+    gender: ProductGender
     sizes: [SizeStockInput!]
   }
 
@@ -58,6 +88,7 @@ type ProductInput = {
   description?: string | null;
   material?: string | null;
   inStock?: boolean | null;
+  gender?: "MALE" | "FEMALE" | null;
   sizes?: SizeStockInputT[] | null;
 };
 
@@ -73,6 +104,14 @@ function requireAdmin(ctx: ShopGraphQLContext) {
   }
 }
 
+function resolveGender(
+  value: "MALE" | "FEMALE" | null | undefined,
+): ProductGender {
+  return value === ProductGender.FEMALE
+    ? ProductGender.FEMALE
+    : ProductGender.MALE;
+}
+
 function serializedSizesStock(
   inputSizes: SizeStockInputT[] | null | undefined,
 ): string {
@@ -80,15 +119,119 @@ function serializedSizesStock(
   return JSON.stringify(list);
 }
 
+const DEFAULT_PRODUCT_LIMIT = 12;
+const MAX_PRODUCT_LIMIT = 48;
+
+function normalizeProductsArgs(raw: Record<string, unknown>): {
+  offset: number;
+  limit: number;
+  where: Prisma.ProductWhereInput;
+  orderBy: Prisma.ProductOrderByWithRelationInput[];
+} {
+  const offset = Math.max(0, (raw.offset as number | null | undefined) ?? 0);
+  const limitRaw =
+    typeof raw.limit === "number" && Number.isFinite(raw.limit)
+      ? raw.limit
+      : DEFAULT_PRODUCT_LIMIT;
+  const limit = Math.min(
+    Math.max(1, limitRaw),
+    MAX_PRODUCT_LIMIT,
+  );
+
+  const where: Prisma.ProductWhereInput = {};
+
+  const g = raw.gender as string | null | undefined | ProductGender;
+  if (g === "FEMALE" || g === ProductGender.FEMALE) {
+    where.gender = ProductGender.FEMALE;
+  } else if (g === "MALE" || g === ProductGender.MALE) {
+    where.gender = ProductGender.MALE;
+  }
+
+  const search =
+    typeof raw.search === "string" ? raw.search.trim().slice(0, 120) : "";
+  if (search.length > 0) {
+    where.title = {
+      contains: search,
+      mode: "insensitive",
+    };
+  }
+
+  const min =
+    typeof raw.minPrice === "number" &&
+    Number.isFinite(raw.minPrice) &&
+    raw.minPrice >= 0
+      ? raw.minPrice
+      : undefined;
+  const max =
+    typeof raw.maxPrice === "number" &&
+    Number.isFinite(raw.maxPrice) &&
+    raw.maxPrice >= 0
+      ? raw.maxPrice
+      : undefined;
+  if (min !== undefined || max !== undefined) {
+    const priceBand: Record<string, number> = {};
+    if (min !== undefined) priceBand.gte = min;
+    if (max !== undefined) priceBand.lte = max;
+    where.price = priceBand;
+  }
+
+  const sort = raw.sort as string | null | undefined;
+  let orderBy: Prisma.ProductOrderByWithRelationInput[];
+  if (sort === "PRICE_ASC") {
+    orderBy = [{ price: "asc" }, { id: "asc" }];
+  } else if (sort === "PRICE_DESC") {
+    orderBy = [{ price: "desc" }, { id: "asc" }];
+  } else {
+    orderBy = [{ id: "asc" }];
+  }
+
+  return { offset, limit, where, orderBy };
+}
+
+type ProductDbRow = Awaited<
+  ReturnType<PrismaClient["product"]["findMany"]>
+>[number];
+
+function mapProductsConnectionRows(rows: ProductDbRow[]) {
+  return rows.map((p) => ({
+    ...p,
+    sizes: JSON.parse(p.sizesStock || "[]") as unknown[],
+  }));
+}
+
 export function buildResolvers(prisma: PrismaClient) {
   return {
     Query: {
-      products: async () => {
-        const products = await prisma.product.findMany();
-        return products.map((p) => ({
-          ...p,
-          sizes: JSON.parse(p.sizesStock || "[]") as unknown[],
-        }));
+      products: async (
+        _: unknown,
+        args: {
+          offset?: number | null;
+          limit?: number | null;
+          gender?: keyof typeof ProductGender | null;
+          search?: string | null;
+          minPrice?: number | null;
+          maxPrice?: number | null;
+          sort?: string | null;
+        },
+      ) => {
+        const { offset, limit, where, orderBy } = normalizeProductsArgs(
+          args as unknown as Record<string, unknown>,
+        );
+
+        const [totalCount, products] = await prisma.$transaction([
+          prisma.product.count({ where }),
+          prisma.product.findMany({
+            where,
+            orderBy,
+            skip: offset,
+            take: limit,
+          }),
+        ]);
+
+        return {
+          totalCount,
+          nodes: mapProductsConnectionRows(products),
+        };
       },
       product: async (_: unknown, { id }: { id: string }) => {
         const p = await prisma.product.findUnique({
@@ -128,6 +271,7 @@ export function buildResolvers(prisma: PrismaClient) {
             description: input.description ?? "",
             material: input.material ?? "",
             inStock: input.inStock ?? true,
+            gender: resolveGender(input.gender ?? null),
             sizesStock: sizesPayload,
           },
         });
@@ -147,6 +291,7 @@ export function buildResolvers(prisma: PrismaClient) {
             description: input.description ?? undefined,
             material: input.material ?? undefined,
             inStock: input.inStock ?? undefined,
+            gender: resolveGender(input.gender ?? null),
             ...(input.sizes != null
               ? { sizesStock: serializedSizesStock(input.sizes) }
               : {}),

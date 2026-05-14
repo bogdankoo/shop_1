@@ -3,6 +3,9 @@ export interface SizeStock {
   inStock: boolean;
 }
 
+/** Пол коллекции: мужские / женские позиции в каталоге */
+export type ProductGender = "MALE" | "FEMALE";
+
 export interface Product {
   id: string;
   image: string;
@@ -11,11 +14,17 @@ export interface Product {
   description: string | null;
   material: string | null;
   inStock: boolean | null;
+  gender: ProductGender;
   sizes: SizeStock[];
 }
 
+export interface ProductConnection {
+  nodes: Product[];
+  totalCount: number;
+}
+
 export interface ProductsData {
-  products: Product[];
+  products: ProductConnection;
 }
 
 export interface ProductData {
@@ -24,5 +33,5 @@ export interface ProductData {
 
 export type CardProduct = Pick<
   Product,
-  "id" | "title" | "price" | "image" | "inStock" | "sizes"
+  "id" | "title" | "price" | "image" | "inStock" | "sizes" | "gender"
 >;

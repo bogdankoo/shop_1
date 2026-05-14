@@ -1,58 +1,82 @@
 "use client";
 
+import { deliveryFeeDefault, deliveryOptions } from "@/constants/deliveryOptions";
 import useCart from "@/hooks/useCart";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import toast from "react-hot-toast";
 
-const deliveryFee = 9.99;
-
-const deliveryOptions = [
-  {
-    id: "np-branch",
-    label: 'Нова Пошта — відділення',
-    hint: 'Вкажіть місто та номер відділення',
-  },
-  {
-    id: "np-courier",
-    label: "Нова Пошта — кур'єром",
-    hint: 'Адреса доставки на мапі НП',
-  },
-  {
-    id: "np-postomat",
-    label: "Нова Пошта — поштомат",
-    hint: 'Найближчий постомат або заповнюєте код',
-  },
-  {
-    id: "ukrposhta",
-    label: "Укрпошта",
-    hint: 'Індекс відділення та повна адреса отримувача',
-  },
-  {
-    id: "meest",
-    label: "Meest Пошта",
-    hint: 'Пункт видачі Meest або коментар менеджеру',
-  },
-  {
-    id: "samovyviz",
-    label: "Самовивіз (Київ)",
-    hint: 'Попередньо узгоджуємо час — адреса в повідомленні замовлення',
-  },
-];
+const deliveryFee = deliveryFeeDefault();
 
 export default function CheckoutPage() {
-  const { cart } = useCart();
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const { cart, clearCart } = useCart();
   const [deliveryId, setDeliveryId] = useState(deliveryOptions[0]?.id ?? "np-branch");
+  const [submitting, setSubmitting] = useState(false);
 
   const itemsTotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
   const grandTotal = itemsTotal + deliveryFee;
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    toast.success(
-      "Замовлення оформлено (демо — дані не відправлені на сервер)",
-    );
+    if (status !== "authenticated" || !session?.user) {
+      toast.error("Войдите в аккаунт, чтобы сохранить заказ в истории");
+      router.push("/login?callbackUrl=/checkout");
+      return;
+    }
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const payload = {
+      cart: cart.map((i) => ({
+        id: i.id,
+        title: i.title,
+        price: i.price,
+        image: i.image,
+        size: i.size,
+        quantity: i.quantity,
+      })),
+      firstName: fd.get("firstName"),
+      lastName: fd.get("lastName"),
+      phone: fd.get("phone"),
+      email: fd.get("email"),
+      deliveryId,
+      city: fd.get("city"),
+      branchOrZip: fd.get("branchOrZip"),
+      street: fd.get("street"),
+      comment: fd.get("comment"),
+    };
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        toast.error(
+          typeof data.error === "string" ? data.error : "Ошибка оформления заказа",
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      clearCart();
+      toast.success("Заказ создан — см. профиль");
+      router.push("/profile");
+    } catch {
+      toast.error("Нет связи с сервером");
+      setSubmitting(false);
+    }
   }
 
   if (cart.length === 0) {
@@ -62,22 +86,22 @@ export default function CheckoutPage() {
           <div className="bg-white rounded-2xl border border-gray-200 p-12">
             <p className="text-5xl mb-4">📦</p>
             <h1 className="text-xl font-bold text-gray-900 mb-2">
-              Кошик порожній
+              Корзина пуста
             </h1>
             <p className="text-sm text-gray-500 mb-8">
-              Додайте товари перед оформленням замовлення
+              Добавьте товары перед оформлением заказа
             </p>
             <Link
               href="/cart"
               className="inline-block bg-black text-white px-8 py-3 rounded-xl font-semibold text-sm hover:bg-gray-800 transition"
             >
-              До кошика
+              В корзину
             </Link>
             <Link
               href="/products"
               className="mt-4 block text-sm text-gray-400 hover:text-gray-900"
             >
-              Продовжити покупки
+              Продолжить покупки
             </Link>
           </div>
         </div>
@@ -91,29 +115,41 @@ export default function CheckoutPage() {
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-gray-400">
-              Кроки
+              Шаги
             </p>
             <p className="text-sm text-gray-600">
               <Link href="/cart" className="hover:text-gray-900 underline-offset-2">
-                Кошик
+                Корзина
               </Link>
               <span className="mx-2 text-gray-300">/</span>
-              <span className="font-semibold text-gray-900">Оформлення</span>
+              <span className="font-semibold text-gray-900">Оформление</span>
             </p>
           </div>
           <Link
             href="/cart"
             className="text-sm text-gray-500 hover:text-gray-900 whitespace-nowrap"
           >
-            ← Назад до кошика
+            ← Назад в корзину
           </Link>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">
-          Оформлення замовлення
+          Оформление заказа
         </h1>
+
+        {status === "unauthenticated" ? (
+          <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Войдите в аккаунт, чтобы заказ сохранился в истории.{" "}
+            <Link
+              href="/login?callbackUrl=/checkout"
+              className="font-semibold underline underline-offset-2 hover:text-black"
+            >
+              Войти
+            </Link>
+          </div>
+        ) : null}
 
         <form
           onSubmit={handleSubmit}
@@ -122,47 +158,46 @@ export default function CheckoutPage() {
           <div className="lg:col-span-8 space-y-8">
             <section className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
               <h2 className="text-lg font-bold text-gray-900 mb-1">
-                Контактні дані
+                Контактные данные
               </h2>
               <p className="text-xs text-gray-500 mb-6">
-                Як у більшості українських магазинів — для зв&apos;язку щодо
-                замовлення
+                Как в обычных интернет‑магазинах — для связи по заказу
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Ім&apos;я
+                    Имя
                   </label>
                   <input
                     name="firstName"
                     required
                     autoComplete="given-name"
-                    placeholder="Олексій"
+                    placeholder="Алексей"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Прізвище
+                    Фамилия
                   </label>
                   <input
                     name="lastName"
                     required
                     autoComplete="family-name"
-                    placeholder="Шевченко"
+                    placeholder="Иванов"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Мобільний телефон
+                    Мобильный телефон
                   </label>
                   <input
                     name="phone"
                     type="tel"
                     required
                     autoComplete="tel"
-                    placeholder="+38 (0__) ___ __ __"
+                    placeholder="+7 (999) 000‑00‑00"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -174,7 +209,7 @@ export default function CheckoutPage() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="example@ukr.net"
+                    placeholder="you@example.com"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -186,7 +221,7 @@ export default function CheckoutPage() {
                 Доставка
               </h2>
               <p className="text-xs text-gray-500 mb-6">
-                Обирають один спосіб — як на Rozetka, Comfy або інших маркетплейсах
+                Выберите один способ — как в крупных маркетплейсах
               </p>
 
               <div className="space-y-3 mb-8">
@@ -222,34 +257,34 @@ export default function CheckoutPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-gray-100">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Місто
+                    Город
                   </label>
                   <input
                     name="city"
                     required
                     autoComplete="address-level2"
-                    placeholder="Київ / Львів / Одеса…"
+                    placeholder="Москва / Санкт-Петербург…"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Відділення / індекс
+                    Отделение / индекс
                   </label>
                   <input
                     name="branchOrZip"
-                    placeholder="НП №42 / індекс 01001…"
+                    placeholder="Отделение №42 / индекс 101000…"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Вулиця, будинок (для кур&apos;єра)
+                    Улица, дом (для курьера)
                   </label>
                   <input
                     name="street"
                     autoComplete="street-address"
-                    placeholder={"просп. Перемоги 10, під'їзд 2"}
+                    placeholder="пр-т Победы 10, подъезд 2"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
                   />
                 </div>
@@ -257,20 +292,18 @@ export default function CheckoutPage() {
             </section>
 
             <section className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
-              <h2 className="text-lg font-bold text-gray-900 mb-1">
-                Оплата
-              </h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-1">Оплата</h2>
               <p className="text-xs text-gray-500 mb-4">
-                Платіжний модуль не підключено — типовий варіант «на точці видачі»
+                Платёжный модуль не подключён — типичный вариант «при получении»
               </p>
               <label className="flex cursor-pointer gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
                 <input type="radio" name="payment" defaultChecked />
                 <div>
                   <span className="font-medium text-sm text-gray-900">
-                    Готівкою або карткою при отриманні
+                    Наличными или картой при получении
                   </span>
                   <p className="text-xs text-gray-500 mt-1">
-                    Підійде як для служби доставки, так для самовивозу (демо).
+                    Подойдёт и для службы доставки, и для самовывоза.
                   </p>
                 </div>
               </label>
@@ -278,23 +311,22 @@ export default function CheckoutPage() {
 
             <section className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
               <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                Коментар до замовлення
+                Комментарий к заказу
               </label>
               <textarea
                 name="comment"
                 rows={3}
-                placeholder="Не дзвонити до 17:00, залишаю біля дверей…"
+                placeholder="Не звонить до 17:00, оставить у двери…"
                 className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900 resize-none"
               />
             </section>
           </div>
 
-          {/* Summary */}
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-24 space-y-4">
               <div className="bg-white rounded-2xl border border-gray-200 p-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-4">
-                  Ваше замовлення
+                  Ваш заказ
                 </h2>
                 <ul className="space-y-3 max-h-64 overflow-y-auto mb-6">
                   {cart.map((item) => (
@@ -328,28 +360,29 @@ export default function CheckoutPage() {
 
                 <div className="space-y-2 text-sm text-gray-600 border-t border-gray-100 pt-4">
                   <div className="flex justify-between">
-                    <span>Товарів</span>
+                    <span>Товары</span>
                     <span>${itemsTotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Доставка (орієнтовно)</span>
+                    <span>Доставка (ориентировочно)</span>
                     <span>${deliveryFee.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between font-bold text-base text-gray-900 pt-2">
-                    <span>Разом</span>
+                    <span>Итого</span>
                     <span>${grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="mt-6 w-full bg-black text-white py-3.5 rounded-xl font-semibold text-sm hover:bg-gray-800 transition"
+                  disabled={submitting || status !== "authenticated"}
+                  className="mt-6 w-full bg-black text-white py-3.5 rounded-xl font-semibold text-sm hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Підтвердити замовлення
+                  {submitting ? "Создание…" : "Подтвердить заказ"}
                 </button>
                 <p className="text-[11px] text-gray-400 text-center mt-3 leading-relaxed">
-                  Натискаючи кнопку, ви погоджуєтесь з умовами (демо-сайт без
-                  збереження даних і справжньої оплати).
+                  Оплата на сайте не подключена — заказ сохраняется в личном кабинете
+                  как заявка (наличные или карта при получении).
                 </p>
               </div>
             </div>
