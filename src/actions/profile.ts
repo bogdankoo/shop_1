@@ -8,14 +8,14 @@ function countDigits(s: string): number {
   return s.replace(/\D/g, "").length;
 }
 
-export type UpdatePhoneResult =
-  | { ok: true }
-  | { ok: false; error: string };
+export type UpdatePhoneResult = { ok: true } | { ok: false; error: string };
 
 /**
  * Обновление телефона без SMS: только для вошедшего пользователя.
  */
-export async function updateProfilePhone(raw: string): Promise<UpdatePhoneResult> {
+export async function updateProfilePhone(
+  raw: string,
+): Promise<UpdatePhoneResult> {
   const session = await auth();
   if (!session?.user?.id) {
     return { ok: false, error: "Необходимо войти в аккаунт" };

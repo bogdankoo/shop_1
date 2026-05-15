@@ -35,6 +35,7 @@ async function main() {
         material: "Верх из сетчатого текстиля и синтетических вставок",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -47,6 +48,7 @@ async function main() {
         material: "Верх из Primeknit+ с адаптивной поддержкой",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -59,6 +61,7 @@ async function main() {
         material: "Комбинация замши и сетчатого текстиля",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -71,6 +74,7 @@ async function main() {
         material: "Текстиль и синтетические накладки",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -83,6 +87,7 @@ async function main() {
         material: "Натуральная кожа высшего качества",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -95,6 +100,7 @@ async function main() {
         material: "Парусиновый текстиль с резиновой подошвой",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -107,6 +113,7 @@ async function main() {
         material: "Парусина и замша с фирменной полосой",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -119,6 +126,7 @@ async function main() {
         material: "Инженерный трикотаж с бесшовным верхом",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -131,6 +139,7 @@ async function main() {
         material: "Кожа и синтетические материалы премиум класса",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -143,6 +152,7 @@ async function main() {
         material: "Вентилируемый инженерный трикотаж",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -155,6 +165,7 @@ async function main() {
         material: "Лёгкий инженерный трикотаж с сетчатыми вставками",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -167,6 +178,7 @@ async function main() {
         material: "Текстиль с защитным покрытием от влаги",
         inStock: true,
         sizesStock: mensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.MALE,
       },
       {
@@ -179,6 +191,7 @@ async function main() {
         material: "Текстильный верх с кожаными накладками",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -191,6 +204,7 @@ async function main() {
         material: "Primeknit с термосварными зонами поддержки",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -203,6 +217,7 @@ async function main() {
         material: "Замша и синтетика",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -215,6 +230,7 @@ async function main() {
         material: "Кожа и перфорированные вставки",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -227,6 +243,7 @@ async function main() {
         material: "Натуральная и синтетическая кожа",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -239,6 +256,7 @@ async function main() {
         material: "Парусина, резиновая подошва",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -251,6 +269,7 @@ async function main() {
         material: "Парусина и замша",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -263,6 +282,7 @@ async function main() {
         material: "Вентилируемый сеточный верх",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -275,6 +295,7 @@ async function main() {
         material: "Облегчённый сеточный верх",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -287,6 +308,7 @@ async function main() {
         material: "Сетка с мягким внутренним бортом",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -299,6 +321,7 @@ async function main() {
         material: "Инженерная сетка 3D Fit Print",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
       {
@@ -311,6 +334,7 @@ async function main() {
         material: "Многослойный сетчатый верх",
         inStock: true,
         sizesStock: womensSizes(allIn),
+        category: "Обувь",
         gender: ProductGender.FEMALE,
       },
     ],

@@ -13,6 +13,7 @@ export interface Product {
   price: number;
   description: string | null;
   material: string | null;
+  category: string | null;
   inStock: boolean | null;
   gender: ProductGender;
   sizes: SizeStock[];

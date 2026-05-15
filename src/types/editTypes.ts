@@ -8,6 +8,7 @@ export type FormData = {
   image: string;
   description: string;
   material: string;
+  category: string;
   inStock: boolean;
   gender: ProductGender;
   sizes: SizeRow[];
@@ -26,6 +27,7 @@ export const emptyForm: FormData = {
   image: "",
   description: "",
   material: "",
+  category: "Обувь",
   inStock: true,
   gender: "MALE",
   sizes: euShoePreset(),
@@ -59,6 +61,7 @@ export type EditableProduct = {
   gender: ProductGender;
   description?: string | null;
   material?: string | null;
+  category?: string | null;
   sizes: SizeStock[];
 };
 

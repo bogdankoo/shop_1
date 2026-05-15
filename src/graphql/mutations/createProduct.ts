@@ -9,6 +9,7 @@ export const CREATE_PRODUCT = gql`
       image
       description
       material
+      category
       inStock
       gender
       sizes {
