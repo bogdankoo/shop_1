@@ -32,6 +32,7 @@ export const typeDefs = gql`
     image: String!
     description: String
     material: String
+    category: String
     inStock: Boolean
     gender: ProductGender!
     sizes: [SizeStock!]!
@@ -63,6 +64,7 @@ export const typeDefs = gql`
     image: String!
     description: String
     material: String
+    category: String
     inStock: Boolean
     gender: ProductGender
     sizes: [SizeStockInput!]
@@ -86,6 +88,7 @@ type ProductInput = {
   image: string;
   description?: string | null;
   material?: string | null;
+  category?: string | null;
   inStock?: boolean | null;
   gender?: "MALE" | "FEMALE" | null;
   sizes?: SizeStockInputT[] | null;
@@ -163,9 +166,19 @@ function normalizeProductsArgs(raw: Record<string, unknown>): {
   if (category.length > 0) {
     andParts.push({
       OR: [
-        { title: { contains: category, mode: "insensitive" } },
-        { description: { contains: category, mode: "insensitive" } },
-        { material: { contains: category, mode: "insensitive" } },
+        { category: { contains: category, mode: "insensitive" } },
+        {
+          AND: [
+            { category: "" },
+            {
+              OR: [
+                { title: { contains: category, mode: "insensitive" } },
+                { description: { contains: category, mode: "insensitive" } },
+                { material: { contains: category, mode: "insensitive" } },
+              ],
+            },
+          ],
+        },
       ],
     });
   }
@@ -297,6 +310,11 @@ export function buildResolvers(prisma: PrismaClient) {
       ) => {
         requireAdmin(context);
         const sizesPayload = serializedSizesStock(input.sizes);
+        const categoryRaw =
+          typeof input.category === "string" ? input.category.trim() : "";
+        const categoryNorm =
+          categoryRaw.length > 0 ? categoryRaw.slice(0, 48) : "Обувь";
+
         const product = await prisma.product.create({
           data: {
             title: input.title,
@@ -304,6 +322,7 @@ export function buildResolvers(prisma: PrismaClient) {
             image: input.image,
             description: input.description ?? "",
             material: input.material ?? "",
+            category: categoryNorm,
             inStock: input.inStock ?? true,
             gender: resolveGender(input.gender ?? null),
             sizesStock: sizesPayload,
@@ -317,6 +336,11 @@ export function buildResolvers(prisma: PrismaClient) {
         context: ShopGraphQLContext,
       ) => {
         requireAdmin(context);
+        const categoryRaw =
+          typeof input.category === "string" ? input.category.trim() : "";
+        const categoryNorm =
+          categoryRaw.length > 0 ? categoryRaw.slice(0, 48) : "Обувь";
+
         const product = await prisma.product.update({
           data: {
             title: input.title,
@@ -324,6 +348,7 @@ export function buildResolvers(prisma: PrismaClient) {
             image: input.image,
             description: input.description ?? undefined,
             material: input.material ?? undefined,
+            category: categoryNorm,
             inStock: input.inStock ?? undefined,
             gender: resolveGender(input.gender ?? null),
             ...(input.sizes != null

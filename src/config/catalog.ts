@@ -5,6 +5,7 @@ export const CLOTHES_CATEGORY: { male: string[]; female: string[] } = {
 
 /** Сайдбар общего каталога*/
 export const PRODUCT_SIDEBAR_CATEGORIES = [
+  "Обувь",
   "Кроссовки",
   "Беговые",
   "Баскетбол",

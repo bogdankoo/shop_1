@@ -6,7 +6,7 @@ import { PrismaClient } from "@/generated/prisma/client";
  * в globalThis остаётся старый PrismaClient без новых делегатов/полей — Prisma кидает
  * «Unknown field phone» даже после `prisma generate`.
  */
-const PRISMA_SINGLETON_EPOCH = 5;
+const PRISMA_SINGLETON_EPOCH = 6;
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;

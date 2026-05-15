@@ -57,6 +57,7 @@ export const GET_PRODUCTS: TypedDocumentNode<
         image
         description
         material
+        category
         inStock
         gender
         sizes {

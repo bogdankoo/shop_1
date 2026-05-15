@@ -182,6 +182,25 @@ export default function CreateProductForm({
               />
             </div>
 
+            {/* Категория (фильтр в каталоге) */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Категория для фильтра
+              </label>
+              <input
+                type="text"
+                value={form.category}
+                onChange={(e) =>
+                  setForm({ ...form, category: e.target.value })
+                }
+                placeholder="Обувь"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-500"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Совпадает с пунктами в боковой панели каталога (например «Обувь»).
+              </p>
+            </div>
+
             {/* Размеры EU */}
             <div className="md:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">

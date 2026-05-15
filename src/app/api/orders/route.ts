@@ -1,12 +1,9 @@
 import { auth } from "@/auth";
 import { deliveryFeeDefault } from "@/constants/deliveryOptions";
-import {
-  createOrder,
-  listOrdersForUser,
-  parseProductId,
-} from "@/lib/orders";
+import { createOrder, listOrdersForUser, parseProductId } from "@/lib/orders";
 import { getPrisma } from "@/lib/prisma";
 import type { CartItem } from "@/types/cartTypes";
+import { revalidatePath } from "next/cache";
 
 export const runtime = "nodejs";
 
@@ -34,10 +31,26 @@ type PostBody = {
   phone?: string;
   email?: string;
   deliveryId?: string;
+  /** Область, район */
+  region?: string;
   city?: string;
-  branchOrZip?: string;
+  /** Почтовый индекс */
+  postalIndex?: string;
+  /** Номер отделения НП, почтомата и т.п. */
+  branchNumber?: string;
+  /** Улица (без дома) */
   street?: string;
+  /** Дом, корпус */
+  building?: string;
+  /** Квартира, офис */
+  apartment?: string;
+  /** Подъезд */
+  entrance?: string;
+  /** Этаж */
+  floor?: string;
   comment?: string;
+  /** Полное название отделения / почтомата Новой почты из справочника */
+  warehouseFullDescription?: string;
 };
 
 export async function POST(request: Request) {
@@ -85,22 +98,46 @@ export async function POST(request: Request) {
       ? body.deliveryId.trim()
       : "";
   const city = typeof body.city === "string" ? body.city.trim() : "";
+  const region = typeof body.region === "string" ? body.region.trim() : "";
+  const postalIndex =
+    typeof body.postalIndex === "string" ? body.postalIndex.trim() : "";
+  const branchNumber =
+    typeof body.branchNumber === "string" ? body.branchNumber.trim() : "";
+  const street = typeof body.street === "string" ? body.street.trim() : "";
+  const building =
+    typeof body.building === "string" ? body.building.trim() : "";
+  const apartment =
+    typeof body.apartment === "string" ? body.apartment.trim() : "";
+  const entrance =
+    typeof body.entrance === "string" ? body.entrance.trim() : "";
+  const floor = typeof body.floor === "string" ? body.floor.trim() : "";
+  const comment = typeof body.comment === "string" ? body.comment.trim() : "";
+  const warehouseFullDescription =
+    typeof body.warehouseFullDescription === "string"
+      ? body.warehouseFullDescription.trim()
+      : "";
 
   if (!firstName || !lastName || !phone) {
     return badRequest("Имя, фамилия и телефон обязательны");
   }
   if (!deliveryId) return badRequest("Выберите способ доставки");
-  if (!city) return badRequest("Укажите город");
-
-  const branchOrZip =
-    typeof body.branchOrZip === "string" ? body.branchOrZip.trim() : "";
-  const street = typeof body.street === "string" ? body.street.trim() : "";
-  const comment = typeof body.comment === "string" ? body.comment.trim() : "";
+  if (!city && deliveryId !== "samovyviz") {
+    return badRequest("Укажите населённый пункт");
+  }
 
   const shippingSummary = [
-    `Город: ${city}`,
-    branchOrZip ? `Отделение / индекс / подробности: ${branchOrZip}` : "",
-    street ? `Адрес: ${street}` : "",
+    region ? `Область, район: ${region}` : "",
+    city ? `Город: ${city}` : "",
+    warehouseFullDescription
+      ? `Нова пошта (пункт): ${warehouseFullDescription}`
+      : "",
+    postalIndex ? `Почтовый индекс: ${postalIndex}` : "",
+    branchNumber ? `Номер отделения / почтомата: ${branchNumber}` : "",
+    street ? `Улица: ${street}` : "",
+    building ? `Дом, корпус: ${building}` : "",
+    apartment ? `Квартира / офис: ${apartment}` : "",
+    entrance ? `Подъезд: ${entrance}` : "",
+    floor ? `Этаж: ${floor}` : "",
     comment ? `Комментарий: ${comment}` : "",
   ]
     .filter(Boolean)
@@ -132,6 +169,9 @@ export async function POST(request: Request) {
       recipientEmail: email,
       shippingSummary,
     });
+
+    revalidatePath("/profile");
+    revalidatePath("/profile/orders");
 
     return Response.json({ ok: true, orderId: order.id });
   } catch (e) {

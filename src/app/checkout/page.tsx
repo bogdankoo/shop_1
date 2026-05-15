@@ -1,12 +1,21 @@
 "use client";
 
-import { deliveryFeeDefault, deliveryOptions } from "@/constants/deliveryOptions";
+import CheckoutDeliveryAddressFields from "@/components/checkout/CheckoutDeliveryAddressFields";
+import {
+  deliveryFeeDefault,
+  deliveryOptions,
+} from "@/constants/deliveryOptions";
 import useCart from "@/hooks/useCart";
+import {
+  emptyCheckoutShipping,
+  validateCheckoutShipping,
+  type CheckoutShippingState,
+} from "@/types/checkoutShipping";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useCallback, useState } from "react";
 import toast from "react-hot-toast";
 
 const deliveryFee = deliveryFeeDefault();
@@ -15,8 +24,24 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const { cart, clearCart } = useCart();
-  const [deliveryId, setDeliveryId] = useState(deliveryOptions[0]?.id ?? "np-branch");
+  const [deliveryId, setDeliveryId] = useState(
+    deliveryOptions[0]?.id ?? "np-branch",
+  );
   const [submitting, setSubmitting] = useState(false);
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [shipping, setShipping] = useState<CheckoutShippingState>(() =>
+    emptyCheckoutShipping(),
+  );
+
+  const patchShipping = useCallback((patch: Partial<CheckoutShippingState>) => {
+    setShipping((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const [comment, setComment] = useState("");
 
   const itemsTotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
   const grandTotal = itemsTotal + deliveryFee;
@@ -28,8 +53,12 @@ export default function CheckoutPage() {
       router.push("/login?callbackUrl=/checkout");
       return;
     }
-    const form = e.currentTarget;
-    const fd = new FormData(form);
+    const addrErr = validateCheckoutShipping(deliveryId, shipping);
+    if (addrErr) {
+      toast.error(addrErr);
+      return;
+    }
+
     const payload = {
       cart: cart.map((i) => ({
         id: i.id,
@@ -39,15 +68,22 @@ export default function CheckoutPage() {
         size: i.size,
         quantity: i.quantity,
       })),
-      firstName: fd.get("firstName"),
-      lastName: fd.get("lastName"),
-      phone: fd.get("phone"),
-      email: fd.get("email"),
+      firstName,
+      lastName,
+      phone,
+      email: email.trim().length ? email.trim() : null,
       deliveryId,
-      city: fd.get("city"),
-      branchOrZip: fd.get("branchOrZip"),
-      street: fd.get("street"),
-      comment: fd.get("comment"),
+      region: shipping.region,
+      city: shipping.city,
+      postalIndex: shipping.postalIndex,
+      branchNumber: shipping.branchNumber,
+      warehouseFullDescription: shipping.npWarehouseLabel || undefined,
+      street: shipping.street,
+      building: shipping.building,
+      apartment: shipping.apartment,
+      entrance: shipping.entrance,
+      floor: shipping.floor,
+      comment,
     };
 
     setSubmitting(true);
@@ -60,19 +96,50 @@ export default function CheckoutPage() {
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
+        orderId?: number;
       };
 
       if (!res.ok || !data.ok) {
         toast.error(
-          typeof data.error === "string" ? data.error : "Ошибка оформления заказа",
+          typeof data.error === "string"
+            ? data.error
+            : "Ошибка оформления заказа",
         );
         setSubmitting(false);
         return;
       }
 
+      const orderNum = data.orderId;
+      if (typeof orderNum === "number") {
+        void fetch("/api/telegram", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: String(orderNum),
+            name: `${firstName} ${lastName}`.trim(),
+            phone,
+            email,
+            region: shipping.region,
+            city: shipping.city,
+            postalIndex: shipping.postalIndex,
+            branchNumber: shipping.branchNumber,
+            warehouseFullDescription: shipping.npWarehouseLabel || undefined,
+            street: shipping.street,
+            building: shipping.building,
+            apartment: shipping.apartment,
+            entrance: shipping.entrance,
+            floor: shipping.floor,
+            comment,
+            subtotal: itemsTotal,
+            deliveryFee,
+            totalPrice: grandTotal,
+          }),
+        });
+      }
+
       clearCart();
-      toast.success("Заказ создан — см. профиль");
-      router.push("/profile");
+      toast.success("Заказ создан — см. историю заказов");
+      router.push("/profile/orders");
     } catch {
       toast.error("Нет связи с сервером");
       setSubmitting(false);
@@ -118,7 +185,10 @@ export default function CheckoutPage() {
               Шаги
             </p>
             <p className="text-sm text-gray-600">
-              <Link href="/cart" className="hover:text-gray-900 underline-offset-2">
+              <Link
+                href="/cart"
+                className="hover:text-gray-900 underline-offset-2"
+              >
                 Корзина
               </Link>
               <span className="mx-2 text-gray-300">/</span>
@@ -158,70 +228,80 @@ export default function CheckoutPage() {
           <div className="lg:col-span-8 space-y-8">
             <section className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
               <h2 className="text-lg font-bold text-gray-900 mb-1">
-                Контактные данные
+                Получатель заказа
               </h2>
               <p className="text-xs text-gray-500 mb-6">
-                Как в обычных интернет‑магазинах — для связи по заказу
+                Контакты для связи и уведомлений — каждое поле отдельно, как в
+                крупных магазинах
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Имя
+                    Имя <span className="text-red-500">*</span>
                   </label>
                   <input
-                    name="firstName"
                     required
                     autoComplete="given-name"
                     placeholder="Олександр"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Фамилия
+                    Фамилия <span className="text-red-500">*</span>
                   </label>
                   <input
-                    name="lastName"
                     required
                     autoComplete="family-name"
                     placeholder="Коваленко"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Мобильный телефон
+                    Мобильный телефон <span className="text-red-500">*</span>
                   </label>
                   <input
-                    name="phone"
                     type="tel"
                     required
                     autoComplete="tel"
                     placeholder="+380 67 123 45 67"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    E-mail
+                    Электронная почта
                   </label>
                   <input
-                    name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="you@example.com"
+                    placeholder="pochta@example.com"
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
+                  <p className="text-[11px] text-gray-400 mt-1">
+                    Отдельно от телефона — для чека и писем о статусе заказа
+                  </p>
                 </div>
               </div>
             </section>
 
             <section className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
               <h2 className="text-lg font-bold text-gray-900 mb-1">
-                Доставка
+                Способ доставки
               </h2>
               <p className="text-xs text-gray-500 mb-6">
-                Выберите один способ — как в крупных маркетплейсах
+                Поля адреса ниже зависят от службы: для Новой почты город,
+                отделение или почтомат и улица подтягиваются из справочника по
+                Украине; для других служб — заполните форму вручную.
               </p>
 
               <div className="space-y-3 mb-8">
@@ -239,7 +319,10 @@ export default function CheckoutPage() {
                       name="delivery"
                       value={opt.id}
                       checked={deliveryId === opt.id}
-                      onChange={() => setDeliveryId(opt.id)}
+                      onChange={() => {
+                        setDeliveryId(opt.id);
+                        setShipping(emptyCheckoutShipping());
+                      }}
                       className="mt-1"
                     />
                     <div className="min-w-0">
@@ -254,47 +337,20 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-gray-100">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Город
-                  </label>
-                  <input
-                    name="city"
-                    required
-                    autoComplete="address-level2"
-                    placeholder="Київ / Львів…"
-                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Отделение / индекс
-                  </label>
-                  <input
-                    name="branchOrZip"
-                    placeholder="Отделение №12 / индекс 01001…"
-                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Улица, дом (для курьера)
-                  </label>
-                  <input
-                    name="street"
-                    autoComplete="street-address"
-                    placeholder="вул. Хрещатик 15, подъезд 2"
-                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900"
-                  />
-                </div>
-              </div>
+              <CheckoutDeliveryAddressFields
+                deliveryId={deliveryId}
+                shipping={shipping}
+                onShippingChange={patchShipping}
+              />
             </section>
 
             <section className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
-              <h2 className="text-lg font-bold text-gray-900 mb-1">Оплата</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-1">
+                Способ оплаты
+              </h2>
               <p className="text-xs text-gray-500 mb-4">
-                Платёжный модуль не подключён — типичный вариант «при получении»
+                Онлайн-оплата на сайте не подключена — как у многих магазинов
+                при приёме заказа «в заявку»
               </p>
               <label className="flex cursor-pointer gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
                 <input type="radio" name="payment" defaultChecked />
@@ -303,7 +359,7 @@ export default function CheckoutPage() {
                     Наличными или картой при получении
                   </span>
                   <p className="text-xs text-gray-500 mt-1">
-                    Подойдёт и для службы доставки, и для самовывоза.
+                    Подходит для доставки службой и для самовывоза.
                   </p>
                 </div>
               </label>
@@ -314,10 +370,11 @@ export default function CheckoutPage() {
                 Комментарий к заказу
               </label>
               <textarea
-                name="comment"
                 rows={3}
-                placeholder="Не звонить до 17:00, оставить у двери…"
+                placeholder="Удобное время звонка, код домофона, пожелания к упаковке…"
                 className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-gray-900 resize-none"
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
               />
             </section>
           </div>
@@ -381,8 +438,8 @@ export default function CheckoutPage() {
                   {submitting ? "Создание…" : "Подтвердить заказ"}
                 </button>
                 <p className="text-[11px] text-gray-400 text-center mt-3 leading-relaxed">
-                  Оплата на сайте не подключена — заказ сохраняется в личном кабинете
-                  как заявка (наличные или карта при получении).
+                  Оплата на сайте не подключена — заказ сохраняется в личном
+                  кабинете как заявка (наличные или карта при получении).
                 </p>
               </div>
             </div>

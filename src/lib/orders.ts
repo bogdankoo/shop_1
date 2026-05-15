@@ -69,6 +69,13 @@ export async function listOrdersForUser(prisma: PrismaClient, userId: string) {
   });
 }
 
+export async function countOrdersForUser(
+  prisma: PrismaClient,
+  userId: string,
+): Promise<number> {
+  return prisma.order.count({ where: { userId } });
+}
+
 export function parseProductId(productIdRaw: string): number | null {
   const n = Number.parseInt(productIdRaw, 10);
   return Number.isFinite(n) ? n : null;
