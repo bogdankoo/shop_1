@@ -39,6 +39,7 @@ export async function updateProfilePhone(raw: string): Promise<UpdatePhoneResult
       data: { phone: trimmed },
     });
     revalidatePath("/profile");
+    revalidatePath("/profile/orders");
     return { ok: true };
   } catch {
     return { ok: false, error: "Не удалось сохранить номер" };
