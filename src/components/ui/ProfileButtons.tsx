@@ -2,6 +2,7 @@
 
 import AccountToolbar from "@/components/ui/AccountToolbar";
 import HeaderSearchForm from "@/components/ui/HeaderSearchForm";
+import { useIsClient } from "@/hooks/useIsClient";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -16,10 +17,8 @@ const INLINE_SEARCH_MIN_PX = 1121;
 
 export default function ProfileButtons() {
   const [searchOpen, setSearchOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!searchOpen) return;
